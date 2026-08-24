@@ -1,5 +1,13 @@
 # TIMELINE FOR BUILDING OUR OWN CONFIDENTAIL VM FULLY OPEN-SOURCED
 - there are 8 phases I dividied into weeks of building so each week contains two phases that need to be completed
+## Sprint Overview
+
+| Sprint | Week | Phases Covered | Goal |
+|--------|------|---------------|------|
+| **Sprint 1** | Week 1 | Phase 1 + Phase 2 | Local VM running with full stack installed |
+| **Sprint 2** | Week 2 | Phase 3 + Phase 4 | Trust chain wired and tested end to end |
+| **Sprint 3** | Week 3 | Phase 5 + Phase 6 | Image packaged and SEV-SNP scripts ready |
+| **Sprint 4** | Week 4 | Phase 7 + Phase 8 | Azure sized, deployed, verified, done |
 ## SPRINT 1 — Week 1
 **Goal: Local VM running with complete stack installed**
 **Phases: Phase 1 (Local Setup) + Phase 2 (Stack Installation)**
