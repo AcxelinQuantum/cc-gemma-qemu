@@ -1,0 +1,124 @@
+total 35M
+lrwxrwxrwx 1 aditya aditya   17 Aug 27 11:48 libggml-base.so -> libggml-base.so.0
+lrwxrwxrwx 1 aditya aditya   22 Aug 27 11:48 libggml-base.so.0 -> libggml-base.so.0.22.0
+-rwxr-xr-x 1 aditya aditya 927K Aug 27 11:48 libggml-base.so.0.22.0
+lrwxrwxrwx 1 aditya aditya   16 Aug 27 11:48 libggml-cpu.so -> libggml-cpu.so.0
+lrwxrwxrwx 1 aditya aditya   21 Aug 27 11:48 libggml-cpu.so.0 -> libggml-cpu.so.0.22.0
+-rwxr-xr-x 1 aditya aditya 1.1M Aug 27 11:48 libggml-cpu.so.0.22.0
+lrwxrwxrwx 1 aditya aditya   12 Aug 27 11:48 libggml.so -> libggml.so.0
+lrwxrwxrwx 1 aditya aditya   17 Aug 27 11:48 libggml.so.0 -> libggml.so.0.22.0
+-rwxr-xr-x 1 aditya aditya  59K Aug 27 11:48 libggml.so.0.22.0
+-rwxr-xr-x 1 aditya aditya  44K Aug 27 11:53 libllama-batched-bench-impl.so
+-rwxr-xr-x 1 aditya aditya 461K Aug 27 11:53 libllama-bench-impl.so
+-rwxr-xr-x 1 aditya aditya 240K Aug 27 11:54 libllama-cli-impl.so
+lrwxrwxrwx 1 aditya aditya   20 Aug 27 11:51 libllama-common.so -> libllama-common.so.0
+lrwxrwxrwx 1 aditya aditya   24 Aug 27 11:51 libllama-common.so.0 -> libllama-common.so.0.3.0
+-rwxr-xr-x 1 aditya aditya 5.8M Aug 27 11:51 libllama-common.so.0.3.0
+-rwxr-xr-x 1 aditya aditya 108K Aug 27 11:53 libllama-completion-impl.so
+-rwxr-xr-x 1 aditya aditya  35K Aug 27 11:53 libllama-fit-params-impl.so
+-rwxr-xr-x 1 aditya aditya 164K Aug 27 11:53 libllama-perplexity-impl.so
+-rwxr-xr-x 1 aditya aditya  83K Aug 27 11:53 libllama-quantize-impl.so
+-rwxr-xr-x 1 aditya aditya 6.8M Aug 27 11:53 libllama-server-impl.so
+lrwxrwxrwx 1 aditya aditya   13 Aug 27 11:49 libllama.so -> libllama.so.0
+lrwxrwxrwx 1 aditya aditya   17 Aug 27 11:49 libllama.so.0 -> libllama.so.0.3.0
+-rwxr-xr-x 1 aditya aditya 4.4M Aug 27 11:49 libllama.so.0.3.0
+lrwxrwxrwx 1 aditya aditya   12 Aug 27 11:51 libmtmd.so -> libmtmd.so.0
+lrwxrwxrwx 1 aditya aditya   16 Aug 27 11:51 libmtmd.so.0 -> libmtmd.so.0.3.0
+-rwxr-xr-x 1 aditya aditya 1.9M Aug 27 11:51 libmtmd.so.0.3.0
+-rwxr-xr-x 1 aditya aditya  53K Aug 27 11:54 llama
+-rwxr-xr-x 1 aditya aditya  44K Aug 27 11:52 llama-batched
+-rwxr-xr-x 1 aditya aditya  16K Aug 27 11:53 llama-batched-bench
+-rwxr-xr-x 1 aditya aditya  18K Aug 27 11:53 llama-bench
+-rwxr-xr-x 1 aditya aditya 1.4M Aug 27 11:54 llama-cli
+-rwxr-xr-x 1 aditya aditya  16K Aug 27 11:53 llama-completion
+-rwxr-xr-x 1 aditya aditya  69K Aug 27 11:53 llama-convert-llama2c-to-ggml
+-rwxr-xr-x 1 aditya aditya  83K Aug 27 11:53 llama-cvector-generator
+-rwxr-xr-x 1 aditya aditya 240K Aug 27 11:53 llama-debug
+-rwxr-xr-x 1 aditya aditya  75K Aug 27 11:53 llama-diffusion-cli
+-rwxr-xr-x 1 aditya aditya  63K Aug 27 11:52 llama-embedding
+-rwxr-xr-x 1 aditya aditya  35K Aug 27 11:52 llama-eval-callback
+-rwxr-xr-x 1 aditya aditya  83K Aug 27 11:53 llama-export-lora
+-rwxr-xr-x 1 aditya aditya  40K Aug 27 11:53 llama-finetune
+-rwxr-xr-x 1 aditya aditya  16K Aug 27 11:53 llama-fit-params
+-rwxr-xr-x 1 aditya aditya  17K Aug 27 11:47 llama-gemma3-cli
+-rwxr-xr-x 1 aditya aditya  59K Aug 27 11:53 llama-gen-docs
+-rwxr-xr-x 1 aditya aditya  28K Aug 27 11:48 llama-gguf
+-rwxr-xr-x 1 aditya aditya 109K Aug 27 11:48 llama-gguf-hash
+-rwxr-xr-x 1 aditya aditya  47K Aug 27 11:53 llama-gguf-split
+-rwxr-xr-x 1 aditya aditya  39K Aug 27 11:53 llama-idle
+-rwxr-xr-x 1 aditya aditya 339K Aug 27 11:53 llama-imatrix
+-rwxr-xr-x 1 aditya aditya  17K Aug 27 11:47 llama-llava-cli
+-rwxr-xr-x 1 aditya aditya  49K Aug 27 11:53 llama-lookahead
+-rwxr-xr-x 1 aditya aditya  50K Aug 27 11:53 llama-lookup
+-rwxr-xr-x 1 aditya aditya  36K Aug 27 11:53 llama-lookup-create
+-rwxr-xr-x 1 aditya aditya  22K Aug 27 11:53 llama-lookup-merge
+-rwxr-xr-x 1 aditya aditya  41K Aug 27 11:53 llama-lookup-stats
+-rwxr-xr-x 1 aditya aditya  17K Aug 27 11:47 llama-minicpmv-cli
+-rwxr-xr-x 1 aditya aditya  77K Aug 27 11:53 llama-mtmd-cli
+-rwxr-xr-x 1 aditya aditya  49K Aug 27 11:53 llama-mtmd-debug
+-rwxr-xr-x 1 aditya aditya  63K Aug 27 11:53 llama-parallel
+-rwxr-xr-x 1 aditya aditya  49K Aug 27 11:53 llama-passkey
+-rwxr-xr-x 1 aditya aditya  16K Aug 27 11:53 llama-perplexity
+-rwxr-xr-x 1 aditya aditya  21K Aug 27 11:53 llama-q8dot
+-rwxr-xr-x 1 aditya aditya  18K Aug 27 11:53 llama-quantize
+-rwxr-xr-x 1 aditya aditya  17K Aug 27 11:47 llama-qwen2vl-cli
+-rwxr-xr-x 1 aditya aditya  45K Aug 27 11:53 llama-results
+-rwxr-xr-x 1 aditya aditya  68K Aug 27 11:53 llama-retrieval
+-rwxr-xr-x 1 aditya aditya  18K Aug 27 11:53 llama-server
+-rwxr-xr-x 1 aditya aditya  27K Aug 27 11:49 llama-simple
+-rwxr-xr-x 1 aditya aditya  32K Aug 27 11:49 llama-simple-chat
+-rwxr-xr-x 1 aditya aditya  77K Aug 27 11:53 llama-speculative
+-rwxr-xr-x 1 aditya aditya  54K Aug 27 11:53 llama-speculative-simple
+-rwxr-xr-x 1 aditya aditya  40K Aug 27 11:53 llama-tokenize
+-rwxr-xr-x 1 aditya aditya  40K Aug 27 11:53 llama-tts
+-rwxr-xr-x 1 aditya aditya  22K Aug 27 11:53 llama-vdot
+-rwxr-xr-x 1 aditya aditya  49K Aug 27 11:52 test-alloc
+-rwxr-xr-x 1 aditya aditya  77K Aug 27 11:52 test-arg-parser
+-rwxr-xr-x 1 aditya aditya  18K Aug 27 11:52 test-autorelease
+-rwxr-xr-x 1 aditya aditya 1.3M Aug 27 11:54 test-backend-ops
+-rwxr-xr-x 1 aditya aditya 176K Aug 27 11:52 test-backend-sampler
+-rwxr-xr-x 1 aditya aditya  26K Aug 27 11:52 test-barrier
+-rwxr-xr-x 1 aditya aditya 345K Aug 27 11:51 test-batch-alloc
+-rwxr-xr-x 1 aditya aditya  16K Aug 27 11:49 test-c
+-rwxr-xr-x 1 aditya aditya 1.1M Aug 27 11:54 test-chat
+-rwxr-xr-x 1 aditya aditya 161K Aug 27 11:52 test-chat-analysis
+-rwxr-xr-x 1 aditya aditya 692K Aug 27 11:52 test-chat-auto-parser
+-rwxr-xr-x 1 aditya aditya 555K Aug 27 11:52 test-chat-peg-parser
+-rwxr-xr-x 1 aditya aditya 207K Aug 27 11:52 test-chat-template
+-rwxr-xr-x 1 aditya aditya  22K Aug 27 11:52 test-col2im-1d
+-rwxr-xr-x 1 aditya aditya 221K Aug 27 11:53 test-export-graph-ops
+-rwxr-xr-x 1 aditya aditya  27K Aug 27 11:51 test-gbnf-validator
+-rwxr-xr-x 1 aditya aditya  80K Aug 27 11:52 test-gguf
+-rwxr-xr-x 1 aditya aditya 201K Aug 27 11:53 test-gguf-model-data
+-rwxr-xr-x 1 aditya aditya  99K Aug 27 11:51 test-grammar-integration
+-rwxr-xr-x 1 aditya aditya  41K Aug 27 11:51 test-grammar-parser
+-rwxr-xr-x 1 aditya aditya 684K Aug 27 11:52 test-jinja
+-rwxr-xr-x 1 aditya aditya 288K Aug 27 11:51 test-json-schema-to-grammar
+-rwxr-xr-x 1 aditya aditya  65K Aug 27 11:52 test-llama-archs
+-rwxr-xr-x 1 aditya aditya  41K Aug 27 11:51 test-llama-grammar
+-rwxr-xr-x 1 aditya aditya  18K Aug 27 11:52 test-log
+-rwxr-xr-x 1 aditya aditya  16K Aug 27 11:52 test-model-load-cancel
+-rwxr-xr-x 1 aditya aditya 124K Aug 27 11:52 test-model-resolution
+-rwxr-xr-x 1 aditya aditya  17K Aug 27 11:52 test-mtmd-c-api
+-rwxr-xr-x 1 aditya aditya 234K Aug 27 11:53 test-mtmd-impl
+-rwxr-xr-x 1 aditya aditya  62K Aug 27 11:52 test-opt
+-rwxr-xr-x 1 aditya aditya 960K Aug 27 11:52 test-peg-parser
+-rwxr-xr-x 1 aditya aditya 234K Aug 27 11:53 test-quant-type-selection
+-rwxr-xr-x 1 aditya aditya  21K Aug 27 11:52 test-quantize-fns
+-rwxr-xr-x 1 aditya aditya  41K Aug 27 11:52 test-quantize-perf
+-rwxr-xr-x 1 aditya aditya 227K Aug 27 11:51 test-quantize-stats
+-rwxr-xr-x 1 aditya aditya  48K Aug 27 11:51 test-reasoning-budget
+-rwxr-xr-x 1 aditya aditya  53K Aug 27 11:51 test-recurrent-state-rollback
+-rwxr-xr-x 1 aditya aditya  21K Aug 27 11:52 test-rope
+-rwxr-xr-x 1 aditya aditya  56K Aug 27 11:51 test-sampling
+-rwxr-xr-x 1 aditya aditya  54K Aug 27 11:52 test-save-load-state
+-rwxr-xr-x 1 aditya aditya  39K Aug 27 11:52 test-state-restore-fragmented
+-rwxr-xr-x 1 aditya aditya  41K Aug 27 11:52 test-thread-safety
+-rwxr-xr-x 1 aditya aditya  52K Aug 27 11:51 test-tokenizer-0
+-rwxr-xr-x 1 aditya aditya  28K Aug 27 11:51 test-tokenizer-1-bpe
+-rwxr-xr-x 1 aditya aditya  23K Aug 27 11:51 test-tokenizer-1-spm
+-rwxr-xr-x 1 aditya aditya  18K Aug 27 11:51 test-unicode
+
+=== Verification inside VM ===
+-rwxr-xr-x 1 ubuntu ubuntu 18K Aug 27 11:56 llama-server
+llama-server OK ✅
