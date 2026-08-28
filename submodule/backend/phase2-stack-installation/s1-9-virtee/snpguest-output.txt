@@ -1,0 +1,16 @@
+=== S1-9 Verification Output ===
+Date: August 28, 2026
+
+Navigation utility for AMD SEV-SNP guest environment
+Usage: snpguest [OPTIONS] <COMMAND>
+Commands:
+  report        Report command to request an attestation report
+  certificates  Certificates command to request cached certificates from AMD PSP
+  fetch         Fetch command to request certificates
+  verify        Verify command to verify certificates and attestation report
+  display       Display command to display files in human readable form
+  key           Key command to generate derived key
+  ok            Probe system for SEV-SNP support
+  generate      Generate Pre-Attestation components
+
+snpguest OK ✅
