@@ -1,5 +1,4 @@
-pkill -f qemu
-sleep 3
+
 
 cd ~/confidential-gemma
 nohup qemu-system-x86_64 \
