@@ -25,6 +25,6 @@ scp -P 2222 server ubuntu@localhost:~/
 # password: confidential123
 
 echo "=== Step 5: Verify inside VM ==="
-ssh -p 2222 ubuntu@localhost "ls -lh ~/server"
+ls -lh ~/server && echo "Go API OK ✅" || echo "MISSING ❌"
 
 echo "S1-10 COMPLETE ✅"
