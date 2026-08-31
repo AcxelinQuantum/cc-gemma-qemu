@@ -162,8 +162,13 @@ export default function Home() {
 
           {/* Theme toggle */}
           <div style={{
-            position: "absolute", top: "-40px", right: "0",
-            display: "flex", alignItems: "center", gap: "8px"
+            position: "fixed", top: "20px", right: "24px",
+            display: "flex", alignItems: "center", gap: "8px",
+            zIndex: 1000,
+            background: "rgba(0,0,0,0.5)",
+            padding: "6px 12px",
+            borderRadius: "20px",
+            backdropFilter: "blur(8px)"
           }}>
             <span style={{ fontSize: "0.75rem", color: theme.subText }}>
               {darkMode ? "🌙 Dark" : "☀️ Light"}
