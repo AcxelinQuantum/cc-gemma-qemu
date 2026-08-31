@@ -95,7 +95,7 @@ func callLlama(prompt string) string {
 
 	llamaReq := LlamaRequest{
 		Prompt:      formattedPrompt,
-		NPredict:    300,
+		NPredict:    100,
 		Temperature: 0.7,
 		Stop:        []string{"<end_of_turn>", "<start_of_turn>"},
 	}
