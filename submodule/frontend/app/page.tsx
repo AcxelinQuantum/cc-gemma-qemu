@@ -1,12 +1,12 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
 function getGreeting() {
   const hour = new Date().getHours();
   if (hour >= 5 && hour < 12) return { text: "Good Morning, Early Bird! 🌅", sub: "Start your day with a confidential conversation" };
   else if (hour >= 12 && hour < 17) return { text: "Hello Hustler! 💪", sub: "Keep grinding — Gemma is here to help" };
   else if (hour >= 17 && hour < 21) return { text: "Good Evening! 🌆", sub: "Wind down with a confidential chat" };
-  else return { text: "Hey Night Owl! 🦉", sub: "Burning the midnight oil? Gemma's got you" };
+  else return { text: "Hey Night Owl! 🦉", sub: "Burning the midnight oil? Gemma is here" };
 }
 
 const trustItems = [
@@ -17,30 +17,74 @@ const trustItems = [
   { label: "Secure mTLS", color: "#ffd700" },
 ];
 
-const marqueeText = "Your conversation is private and sealed inside the enclave — No one can read your messages, not even the server operator — Confidential Computing powered by AMD SEV-SNP — ";
+const placeholderText = "Type a message to Gemma...";
+
+function TypingMessage({ text }: { text: string }) {
+  const [displayed, setDisplayed] = useState("");
+  const [done, setDone] = useState(false);
+
+  useEffect(() => {
+    setDisplayed("");
+    setDone(false);
+    let i = 0;
+    const interval = setInterval(() => {
+      if (i < text.length) {
+        setDisplayed(text.slice(0, i + 1));
+        i++;
+      } else {
+        setDone(true);
+        clearInterval(interval);
+      }
+    }, 18);
+    return () => clearInterval(interval);
+  }, [text]);
+
+  return (
+    <span>
+      {displayed}
+      {!done && <span style={{
+        display: "inline-block", width: "2px", height: "14px",
+        background: "#00d4ff", marginLeft: "2px",
+        animation: "blink 0.7s infinite"
+      }} />}
+    </span>
+  );
+}
 
 export default function Home() {
   const [input, setInput] = useState("");
-  const [messages, setMessages] = useState<{role: string, text: string}[]>([]);
+  const [messages, setMessages] = useState<{role: string, text: string, typing?: boolean}[]>([]);
   const [loading, setLoading] = useState(false);
   const [greeting, setGreeting] = useState({ text: "", sub: "" });
   const [flashIndex, setFlashIndex] = useState(0);
   const [darkMode, setDarkMode] = useState(true);
+  const [waveActive, setWaveActive] = useState(true);
+  const chatEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setGreeting(getGreeting());
-    const interval = setInterval(() => {
+    const flash = setInterval(() => {
       setFlashIndex(prev => (prev + 1) % trustItems.length);
     }, 600);
-    return () => clearInterval(interval);
+    const wave = setInterval(() => {
+      setWaveActive(prev => !prev);
+    }, 3000);
+    return () => { clearInterval(flash); clearInterval(wave); };
   }, []);
 
-  const bg = darkMode ? "#0a0a0a" : "#f0f0f0";
-  const chatBg = darkMode ? "#111" : "#ffffff";
-  const borderColor = darkMode ? "#222" : "#ddd";
-  const textColor = darkMode ? "#ededed" : "#111";
-  const subTextColor = darkMode ? "#888" : "#555";
-  const inputBg = darkMode ? "#111" : "#ffffff";
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, loading]);
+
+  const theme = {
+    bg: darkMode ? "#0a0a0a" : "#f5f5f5",
+    chatBg: darkMode ? "#111111" : "#ffffff",
+    border: darkMode ? "#222" : "#ddd",
+    text: darkMode ? "#ededed" : "#111",
+    inputBg: darkMode ? "#111" : "#fff",
+    inputBorder: darkMode ? "#333" : "#ccc",
+    subText: darkMode ? "#888" : "#555",
+  };
 
   const sendMessage = async () => {
     if (!input.trim()) return;
@@ -55,9 +99,9 @@ export default function Home() {
         body: JSON.stringify({ message: userMsg }),
       });
       const data = await res.json();
-      setMessages(prev => [...prev, { role: "gemma", text: data.message }]);
+      setMessages(prev => [...prev, { role: "gemma", text: data.message, typing: true }]);
     } catch {
-      setMessages(prev => [...prev, { role: "gemma", text: "Error connecting to API" }]);
+      setMessages(prev => [...prev, { role: "gemma", text: "Error connecting to API", typing: true }]);
     }
     setLoading(false);
   };
@@ -67,89 +111,70 @@ export default function Home() {
       <style>{`
         @keyframes wave {
           0%, 100% { transform: translateY(0px); }
-          25% { transform: translateY(-4px); }
-          75% { transform: translateY(4px); }
+          25% { transform: translateY(-5px); }
+          75% { transform: translateY(5px); }
         }
         @keyframes flash {
-          0%, 100% { opacity: 1; transform: scale(1.05); }
+          0%, 100% { opacity: 1; transform: scale(1.08); }
           50% { opacity: 0.5; transform: scale(0.95); }
         }
         @keyframes fadeIn {
           from { opacity: 0; transform: translateY(8px); }
           to { opacity: 1; transform: translateY(0); }
         }
-        @keyframes marquee {
-          0% { transform: translateX(100%); }
-          100% { transform: translateX(-100%); }
+        @keyframes blink {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0; }
+        }
+        @keyframes pulse {
+          0%, 100% { opacity: 0.4; }
+          50% { opacity: 1; }
         }
         .wave-char {
           display: inline-block;
           animation: wave 1.5s ease-in-out infinite;
         }
-        .msg-fade {
-          animation: fadeIn 0.3s ease-out;
+        .msg-fade { animation: fadeIn 0.3s ease-out; }
+        .toggle-slider {
+          position: relative; width: 48px; height: 26px;
+          background: #333; border-radius: 13px;
+          cursor: pointer; transition: background 0.3s;
         }
-        .marquee-text {
-          display: inline-block;
-          animation: marquee 18s linear infinite;
-          white-space: nowrap;
+        .toggle-slider.on { background: linear-gradient(90deg, #00d4ff, #7b2ff7); }
+        .toggle-knob {
+          position: absolute; top: 3px; left: 3px;
+          width: 20px; height: 20px; background: white;
+          border-radius: 50%; transition: transform 0.3s;
         }
+        .toggle-slider.on .toggle-knob { transform: translateX(22px); }
         ::-webkit-scrollbar { width: 4px; }
         ::-webkit-scrollbar-track { background: #111; }
         ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
-        .toggle-switch {
-          position: relative;
-          width: 52px;
-          height: 26px;
-          cursor: pointer;
-        }
-        .toggle-switch input { display: none; }
-        .slider-toggle {
-          position: absolute;
-          top: 0; left: 0; right: 0; bottom: 0;
-          background: #333;
-          border-radius: 26px;
-          transition: 0.3s;
-        }
-        .slider-toggle:before {
-          content: "";
-          position: absolute;
-          width: 20px; height: 20px;
-          left: 3px; top: 3px;
-          background: white;
-          border-radius: 50%;
-          transition: 0.3s;
-        }
-        input:checked + .slider-toggle { background: #7b2ff7; }
-        input:checked + .slider-toggle:before { transform: translateX(26px); }
       `}</style>
 
       <main style={{
         minHeight: "100vh", display: "flex", flexDirection: "column",
         alignItems: "center", justifyContent: "center",
         padding: "2rem", fontFamily: "system-ui, sans-serif",
-        background: bg, color: textColor, transition: "all 0.3s"
+        background: theme.bg, color: theme.text, transition: "all 0.3s"
       }}>
+        <div style={{ maxWidth: "700px", width: "100%", position: "relative" }}>
 
-        {/* Theme toggle top right */}
-        <div style={{
-          position: "fixed", top: "20px", right: "24px",
-          display: "flex", alignItems: "center", gap: "8px", zIndex: 100
-        }}>
-          <span style={{ fontSize: "0.8rem", color: subTextColor }}>
-            {darkMode ? "🌙 Dark" : "☀️ Light"}
-          </span>
-          <label className="toggle-switch">
-            <input
-              type="checkbox"
-              checked={!darkMode}
-              onChange={() => setDarkMode(!darkMode)}
-            />
-            <span className="slider-toggle"></span>
-          </label>
-        </div>
-
-        <div style={{ maxWidth: "700px", width: "100%" }}>
+          {/* Theme toggle */}
+          <div style={{
+            position: "absolute", top: "-40px", right: "0",
+            display: "flex", alignItems: "center", gap: "8px"
+          }}>
+            <span style={{ fontSize: "0.75rem", color: theme.subText }}>
+              {darkMode ? "🌙 Dark" : "☀️ Light"}
+            </span>
+            <div
+              className={`toggle-slider ${darkMode ? "on" : ""}`}
+              onClick={() => setDarkMode(!darkMode)}
+            >
+              <div className="toggle-knob" />
+            </div>
+          </div>
 
           {/* Title */}
           <h1 style={{
@@ -160,41 +185,48 @@ export default function Home() {
           }}>
             {greeting.text}
           </h1>
-          <p style={{ color: subTextColor, marginBottom: "0.3rem", fontSize: "0.95rem", textAlign: "center" }}>
+
+          <p style={{
+            color: theme.subText, marginBottom: "0.3rem",
+            fontSize: "0.95rem", textAlign: "center"
+          }}>
             {greeting.sub}
           </p>
 
-          {/* Bold white subtitle */}
           <p style={{
-            color: "#ffffff", marginBottom: "1.5rem", fontSize: "0.85rem",
-            textAlign: "center", fontWeight: "700", letterSpacing: "0.5px"
+            color: "#ffffff", marginBottom: "1.2rem",
+            fontSize: "0.85rem", textAlign: "center",
+            fontWeight: "700", letterSpacing: "0.5px"
           }}>
             Gemma 2B · Simulated TEE · Certifier Framework · AMD SEV-SNP
           </p>
 
           {/* Chat window */}
           <div style={{
-            background: chatBg, borderRadius: "16px",
-            padding: "1.5rem", border: `1px solid ${borderColor}`,
-            minHeight: "400px", marginBottom: "1rem",
-            overflowY: "auto", maxHeight: "500px",
-            overflowX: "hidden"
+            background: theme.chatBg, borderRadius: "16px",
+            padding: "1.5rem", border: `1px solid ${theme.border}`,
+            minHeight: "380px", marginBottom: "1rem",
+            overflowY: "auto", maxHeight: "450px",
+            transition: "all 0.3s"
           }}>
             {messages.length === 0 && (
-              <div style={{ textAlign: "center", marginTop: "140px", overflow: "hidden" }}>
-                {/* Running marquee text */}
-                <div style={{ overflow: "hidden", marginBottom: "12px" }}>
-                  <span className="marquee-text" style={{
-                    color: "#ffffff",
-                    fontSize: "0.9rem",
-                    fontWeight: "600"
-                  }}>
-                    {marqueeText}{marqueeText}
-                  </span>
+              <div style={{ textAlign: "center", marginTop: "80px" }}>
+                {/* Letter by letter running text */}
+                <div style={{
+                  color: "#cccccc", fontSize: "0.95rem",
+                  fontWeight: "500", marginBottom: "12px"
+                }}>
+                  <TypingMessage text="Your conversation is private and sealed inside the enclave." />
                 </div>
-                <p style={{ color: darkMode ? "#555" : "#aaa", fontSize: "0.8rem", marginTop: "8px" }}>
-                  Type a message below to start chatting with Gemma
-                </p>
+                <div style={{ color: "#aaaaaa", fontSize: "0.82rem" }}>
+                  <TypingMessage text="No one can read your messages — not even the server operator." />
+                </div>
+                <div style={{
+                  marginTop: "16px", color: "#555",
+                  fontSize: "0.78rem", animation: "pulse 2s infinite"
+                }}>
+                  ↑ Start chatting above
+                </div>
               </div>
             )}
             {messages.map((msg, i) => (
@@ -207,59 +239,47 @@ export default function Home() {
                   borderRadius: "14px", maxWidth: "80%",
                   background: msg.role === "user"
                     ? "linear-gradient(135deg, #7b2ff7, #00d4ff)"
-                    : darkMode ? "#1a2a3a" : "#e8e8f0",
-                  color: msg.role === "user" ? "#fff" : textColor,
-                  fontSize: "0.95rem",
+                    : darkMode ? "#1a2a3a" : "#e8f0fe",
+                  color: "#fff", fontSize: "0.95rem",
                   boxShadow: msg.role === "user"
                     ? "0 2px 12px rgba(123,47,247,0.4)"
-                    : "0 2px 8px rgba(0,0,0,0.1)"
+                    : "0 2px 8px rgba(0,0,0,0.2)"
                 }}>
-                  {msg.text}
+                  {msg.role === "gemma" && msg.typing
+                    ? <TypingMessage text={msg.text} />
+                    : msg.text}
                 </span>
-                <div style={{ fontSize: "0.72rem", color: subTextColor, marginTop: "4px" }}>
+                <div style={{
+                  fontSize: "0.72rem", color: theme.subText, marginTop: "4px"
+                }}>
                   {msg.role === "user" ? "You" : "Gemma (inside enclave) 🔒"}
                 </div>
               </div>
             ))}
             {loading && (
-              <div style={{ color: "#666", fontSize: "0.85rem", marginTop: "8px" }}>
+              <div style={{ color: "#888", fontSize: "0.85rem", marginTop: "8px" }}>
                 ⚙️ Gemma is thinking inside the sealed enclave...
               </div>
             )}
+            <div ref={chatEndRef} />
           </div>
 
-          {/* Input with wavy placeholder only */}
-          <div style={{ display: "flex", gap: "8px", marginBottom: "1rem", position: "relative" }}>
+          {/* Input with wavy placeholder */}
+          <div style={{ display: "flex", gap: "8px", marginBottom: "1rem" }}>
             <div style={{ flex: 1, position: "relative" }}>
-              <input
-                value={input}
-                onChange={e => setInput(e.target.value)}
-                onKeyDown={e => e.key === "Enter" && sendMessage()}
-                style={{
-                  width: "100%", padding: "14px 16px", borderRadius: "12px",
-                  border: `1px solid ${borderColor}`, background: inputBg,
-                  color: textColor, fontSize: "1rem",
-                  outline: "none", boxSizing: "border-box",
-                  caretColor: "#7b2ff7",
-                  // Hide native placeholder
-                  WebkitTextFillColor: textColor,
-                }}
-              />
-              {/* Custom wavy placeholder — only shows when input is empty */}
               {!input && (
                 <div style={{
                   position: "absolute", top: "50%", left: "16px",
                   transform: "translateY(-50%)",
-                  pointerEvents: "none", fontSize: "1rem",
-                  display: "flex"
+                  pointerEvents: "none", fontSize: "1rem", zIndex: 1
                 }}>
-                  {"Type a message to Gemma...".split("").map((char, i) => (
+                  {placeholderText.split("").map((char, i) => (
                     <span
                       key={i}
                       className="wave-char"
                       style={{
-                        animationDelay: `${i * 0.06}s`,
-                        color: darkMode ? "#555" : "#aaa"
+                        animationDelay: `${i * 0.05}s`,
+                        color: "#555"
                       }}
                     >
                       {char === " " ? "\u00A0" : char}
@@ -267,6 +287,21 @@ export default function Home() {
                   ))}
                 </div>
               )}
+              <input
+                value={input}
+                onChange={e => setInput(e.target.value)}
+                onKeyDown={e => e.key === "Enter" && sendMessage()}
+                style={{
+                  width: "100%", padding: "14px 16px", borderRadius: "12px",
+                  border: `1px solid ${theme.inputBorder}`,
+                  background: theme.inputBg,
+                  color: theme.text, fontSize: "1rem",
+                  outline: "none", boxSizing: "border-box",
+                  caretColor: "#7b2ff7", transition: "border-color 0.2s",
+                }}
+                onFocus={e => e.target.style.borderColor = "#7b2ff7"}
+                onBlur={e => e.target.style.borderColor = theme.inputBorder}
+              />
             </div>
             <button
               onClick={sendMessage}
@@ -277,13 +312,14 @@ export default function Home() {
                 color: "#fff", fontSize: "1rem", fontWeight: "bold",
                 cursor: loading ? "not-allowed" : "pointer",
                 boxShadow: loading ? "none" : "0 2px 12px rgba(123,47,247,0.4)",
+                transition: "all 0.2s", whiteSpace: "nowrap"
               }}
             >
               {loading ? "..." : "Send"}
             </button>
           </div>
 
-          {/* Flashing trust chain */}
+          {/* Trust chain flashing */}
           <div style={{
             display: "flex", gap: "8px", flexWrap: "wrap",
             justifyContent: "center"
@@ -297,7 +333,7 @@ export default function Home() {
                 background: i === flashIndex ? item.color : "transparent",
                 animation: i === flashIndex ? "flash 0.6s ease-in-out" : "none",
                 transition: "all 0.3s",
-                boxShadow: i === flashIndex ? `0 0 12px ${item.color}` : "none"
+                boxShadow: i === flashIndex ? `0 0 14px ${item.color}` : "none"
               }}>
                 ✓ {item.label}
               </div>
