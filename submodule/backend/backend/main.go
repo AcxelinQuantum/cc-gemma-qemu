@@ -127,7 +127,7 @@ func main() {
 	http.HandleFunc("/api/chat", chatHandler)
 
 	// Serve static frontend
-	http.Handle("/", http.FileServer(http.Dir("../frontend")))
+	http.Handle("/", http.FileServer(http.Dir("/home/ubuntu/frontend/.next")))
 
 	port := "8080"
 	fmt.Println("")
