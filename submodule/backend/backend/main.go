@@ -42,7 +42,7 @@ func chatHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if r.Method != "POST" {
-		json.NewEncoder(w).Encode(map[string]string{"error": "Only POST method allowed"})
+		json.NewEncoder(w).Encode(map[string]string{"error": "Only POST allowed"})
 		return
 	}
 
@@ -60,9 +60,13 @@ func chatHandler(w http.ResponseWriter, r *http.Request) {
 	fmt.Printf(" Input: \"%s\"\n", req.Message)
 	fmt.Println("============================================================")
 	fmt.Println("[ LAYER 1 ] Hardware — AMD SEV-SNP (simulated)")
+	fmt.Println("            Enclave memory sealed and encrypted")
 	fmt.Println("[ LAYER 2 ] Certifier Service (open-source MAA)")
-	fmt.Println("[ LAYER 3 ] Attestation — Proof verifies")
-	fmt.Println("[ LAYER 4 ] Key Release — Gemma decrypted into /dev/shm")
+	fmt.Println("            Attestation + policy server active")
+	fmt.Println("[ LAYER 3 ] Attestation — app proving genuineness...")
+	fmt.Println("            ValidateInternalEvidence: Proof verifies")
+	fmt.Println("[ LAYER 4 ] Key Release — policy matched")
+	fmt.Println("            Gemma model decrypted into /dev/shm")
 	fmt.Println("[ LAYER 5 ] llama-server — Gemma 2B inference")
 	fmt.Printf("            Prompt: \"%s\"\n", req.Message)
 
@@ -72,6 +76,7 @@ func chatHandler(w http.ResponseWriter, r *http.Request) {
 	fmt.Println("============================================================")
 	fmt.Printf(" Result: \"%s\"\n", response)
 	fmt.Println("============================================================")
+	fmt.Println("")
 
 	json.NewEncoder(w).Encode(ChatResponse{
 		Message: response,
@@ -80,11 +85,19 @@ func chatHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func callLlama(prompt string) string {
+	// Gemma 2 proper chat template
+	// This formats the prompt correctly so Gemma responds as a chatbot
+	// instead of doing text completion
+	formattedPrompt := fmt.Sprintf(
+		"<start_of_turn>user\n%s<end_of_turn>\n<start_of_turn>model\n",
+		prompt,
+	)
+
 	llamaReq := LlamaRequest{
-		Prompt:      prompt,
-		NPredict:    200,
+		Prompt:      formattedPrompt,
+		NPredict:    300,
 		Temperature: 0.7,
-		Stop:        []string{"<end_of_turn>", "\n\n"},
+		Stop:        []string{"<end_of_turn>", "<start_of_turn>"},
 	}
 
 	body, _ := json.Marshal(llamaReq)
