@@ -1,0 +1,55 @@
+ValidateInternalEvidence: Proof verifies
+Status: succeeded
+ValidateInternalEvidence: Proof verifies
+Status: succeeded
+SSL client read: Hi from your secret server
+
+============================================================
+ CONFIDENTIAL GEMMA CHAT SERVER
+============================================================
+ API: POST http://localhost:8080/api/chat
+ Body: {"message": "your message here"}
+============================================================
+ Waiting for requests...
+
+
+============================================================
+ CONFIDENTIAL GEMMA INFERENCE — TRUST CHAIN
+============================================================
+ Input: "5+5=?"
+============================================================
+[ LAYER 1 ] Hardware — AMD SEV-SNP (simulated)
+            Enclave memory sealed and encrypted
+[ LAYER 2 ] Certifier Service (open-source MAA)
+            Attestation + policy server active
+[ LAYER 3 ] Attestation — app proving genuineness...
+            ValidateInternalEvidence: Proof verifies
+[ LAYER 4 ] Key Release — policy matched
+            Gemma model decrypted into /dev/shm
+[ LAYER 5 ] llama-server — Gemma 2B inference
+            Prompt: "5+5=?"
+[ LAYER 6 ] Result returned over secure mTLS channel
+============================================================
+ Result: "5 + 5 = 10"
+============================================================
+
+
+============================================================
+ CONFIDENTIAL GEMMA INFERENCE — TRUST CHAIN
+============================================================
+ Input: "photosynthesis?"
+============================================================
+[ LAYER 1 ] Hardware — AMD SEV-SNP (simulated)
+            Enclave memory sealed and encrypted
+[ LAYER 2 ] Certifier Service (open-source MAA)
+            Attestation + policy server active
+[ LAYER 3 ] Attestation — app proving genuineness...
+            ValidateInternalEvidence: Proof verifies
+[ LAYER 4 ] Key Release — policy matched
+            Gemma model decrypted into /dev/shm
+[ LAYER 5 ] llama-server — Gemma 2B inference
+            Prompt: "photosynthesis?"
+
+============================================================
+ CONFIDENTIAL GEMMA INFERENCE — TRUST CHAIN
+============================================================
