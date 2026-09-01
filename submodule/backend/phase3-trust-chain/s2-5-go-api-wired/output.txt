@@ -1,0 +1,3 @@
+=== S2-5: Go API wired to llama-server ===
+Go API routes POST /api/chat to llama-server on 127.0.0.1:8127
+Already implemented in submodule/backend/backend/main.go

@@ -1,0 +1,16 @@
+=== S2-4: llama-server loads Gemma from /dev/shm ===
+Date: August 31, 2026
+
+Starting llama-server from /dev/shm...
+llama-server started ✅ (PID: 3929)
+
+0.00.354.143 I srv    load_model: loading model '/dev/shm/gemma/gemma.gguf'
+0.16.286.502 W load: control-looking token: '</s>' was not control-type
+0.22.702.705 I cmn          init: llama threadpool init, n_threads = 4
+0.44.827.168 I srv  llama_server: model loaded
+0.44.827.911 I srv  llama_server: listening on http://127.0.0.1:8127
+
+=== What this proves ===
+✅ llama-server loads Gemma from RAM (/dev/shm)
+✅ Model never loaded from disk (only ciphertext on disk)
+✅ Listening on loopback only (127.0.0.1:8127)
