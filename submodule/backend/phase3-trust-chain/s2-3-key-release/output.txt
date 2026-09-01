@@ -1,0 +1,8 @@
+=== S2-3: Key Release to Model Decryption ===
+Date: August 31, 2026
+
+Attestation PASSED ✅ — releasing Gemma key...
+Gemma decrypted into RAM ✅
+total 1.6G
+-rw-rw-r-- 1 ubuntu ubuntu 1.6G Aug 31 10:38 /dev/shm/gemma/gemma.gguf
+Disk has only: gemma.gguf.enc (ciphertext)

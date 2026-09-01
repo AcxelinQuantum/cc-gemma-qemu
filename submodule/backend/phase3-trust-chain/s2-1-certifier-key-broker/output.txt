@@ -1,0 +1,15 @@
+=== S2-1: Certifier Service as Key Broker ===
+Date: August 31, 2026
+
+ValidateInternalEvidence: Proof verifies
+Status: succeeded
+ValidateInternalEvidence: Proof verifies
+Status: succeeded
+SSL client read: Hi from your secret server
+Attestation PASSED ✅ — releasing Gemma key...
+Gemma already in RAM ✅
+total 1.6G
+-rw-rw-r-- 1 ubuntu ubuntu 1.6G Aug 31 10:38 gemma.gguf
+KEY BROKER COMPLETE ✅
+Key released — Gemma only in RAM
+Disk has only: gemma.gguf.enc (ciphertext)

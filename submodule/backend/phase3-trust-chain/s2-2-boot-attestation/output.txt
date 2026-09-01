@@ -1,0 +1,8 @@
+=== S2-2: Boot Attestation Flow ===
+Date: August 31, 2026
+
+ValidateInternalEvidence: Proof verifies
+Status: succeeded
+ValidateInternalEvidence: Proof verifies
+Status: succeeded
+SSL client read: Hi from your secret server
