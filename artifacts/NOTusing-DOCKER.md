@@ -22,7 +22,7 @@
 
 **.tar** 
 - it need host OS to run and it shared memory and it cannot boot on its own it need docker daemon
-- also docker contai small image file
+- also docker contain small image file
 - cannot used by sev-snp and no hardware and attestation is there so it is notconfidential at all.
 
 ## what we rae using docker--comose.yml file
