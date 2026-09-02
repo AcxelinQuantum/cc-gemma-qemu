@@ -4,8 +4,7 @@
 
 ## DOCKER .tar VS QEMU .qcow2
 **qcow2**
--YOU create it — it's your VM disk file.
--When you ran this command: qemu-img create -f qcow2 confidential-gemma.qcow2 20G
+-YOU create it , it's your VM disk file. When you ran this command: qemu-img create -f qcow2 confidential-gemma.qcow2 20G
 - You created an empty .qcow2 file.
   **When you booted Ubuntu inside QEMU**: Everything you installed went INTO this file:
   - Ubuntu 24.04 OS
