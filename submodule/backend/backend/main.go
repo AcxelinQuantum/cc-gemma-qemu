@@ -94,7 +94,7 @@ func ensureGemmaReady() error {
 	}
 	fmt.Println("           llama-server loading Gemma from RAM...")
 	fmt.Println("           Waiting for model to load...")
-	time.Sleep(30 * time.Second)
+	time.Sleep(60 * time.Second)
 	fmt.Println("           llama-server ready ✅")
 	fmt.Println("           Listening on http://127.0.0.1:8127")
 
