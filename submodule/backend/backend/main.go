@@ -188,7 +188,8 @@ func callLlama(prompt string) string {
 	}
 
 	body, _ := json.Marshal(llamaReq)
-	resp, err := http.Post(
+	client := &http.Client{Timeout: 300 * time.Second}
+	resp, err := client.Post(
 		"http://127.0.0.1:8127/completion",
 		"application/json",
 		bytes.NewBuffer(body),
