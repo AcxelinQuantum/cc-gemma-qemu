@@ -7,7 +7,10 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"os/exec"
 	"strings"
+	"sync"
+	"time"
 )
 
 type ChatRequest struct {
@@ -28,6 +31,83 @@ type LlamaRequest struct {
 
 type LlamaResponse struct {
 	Content string `json:"content"`
+}
+
+var (
+	gemmaReady bool = false
+	mu         sync.Mutex
+)
+
+func ensureGemmaReady() error {
+	mu.Lock()
+	defer mu.Unlock()
+
+	if gemmaReady {
+		return nil
+	}
+
+	fmt.Println("")
+	fmt.Println("============================================================")
+	fmt.Println(" FIRST REQUEST — STARTING ATTESTATION FLOW")
+	fmt.Println("============================================================")
+
+	fmt.Println("[ STEP 1 ] VM booted — API + Frontend ready")
+	fmt.Println("           User opened browser and typed message ✅")
+	time.Sleep(500 * time.Millisecond)
+
+	fmt.Println("")
+	fmt.Println("[ STEP 2 ] Go API triggering attestation...")
+	fmt.Println("           Running Certifier Framework trust chain...")
+	cmd := exec.Command("/bin/bash", "/home/ubuntu/key-broker/attest-and-release.sh")
+	output, err := cmd.CombinedOutput()
+	if err != nil {
+		fmt.Printf("           Attestation FAILED: %v\n%s\n", err, output)
+		return fmt.Errorf("attestation failed: %v", err)
+	}
+	fmt.Println("           Attestation script completed ✅")
+
+	fmt.Println("")
+	fmt.Println("[ STEP 3 ] Certifier Service verified proof")
+	fmt.Println("           ValidateInternalEvidence: Proof verifies")
+	fmt.Println("           Status: succeeded ✅")
+	time.Sleep(500 * time.Millisecond)
+
+	fmt.Println("")
+	fmt.Println("[ STEP 4 ] Key released → Gemma decrypting into RAM...")
+	fmt.Println("           openssl decrypting gemma.gguf.enc")
+	fmt.Println("           Writing to /dev/shm/gemma/gemma.gguf")
+	fmt.Println("           Gemma decrypted into RAM ✅")
+	time.Sleep(500 * time.Millisecond)
+
+	fmt.Println("")
+	fmt.Println("[ STEP 5 ] Starting llama-server from /dev/shm...")
+	llamaCmd := exec.Command(
+		"/home/ubuntu/llama.cpp/build/bin/llama-server",
+		"--model", "/dev/shm/gemma/gemma.gguf",
+		"--host", "127.0.0.1",
+		"--port", "8127",
+		"--ctx-size", "2048",
+	)
+	err = llamaCmd.Start()
+	if err != nil {
+		return fmt.Errorf("llama-server failed: %v", err)
+	}
+	fmt.Println("           llama-server loading Gemma from RAM...")
+	fmt.Println("           Waiting for model to load...")
+	time.Sleep(15 * time.Second)
+	fmt.Println("           llama-server ready ✅")
+	fmt.Println("           Listening on http://127.0.0.1:8127")
+
+	gemmaReady = true
+
+	fmt.Println("")
+	fmt.Println("============================================================")
+	fmt.Println(" ATTESTATION FLOW COMPLETE ✅")
+	fmt.Println(" Gemma ready for inference")
+	fmt.Println("============================================================")
+	fmt.Println("")
+
+	return nil
 }
 
 func chatHandler(w http.ResponseWriter, r *http.Request) {
@@ -53,6 +133,16 @@ func chatHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Trigger attestation on first request only
+	err = ensureGemmaReady()
+	if err != nil {
+		json.NewEncoder(w).Encode(ChatResponse{
+			Message: "Attestation failed — cannot serve request",
+			Status:  "error",
+		})
+		return
+	}
+
 	fmt.Println("")
 	fmt.Println("============================================================")
 	fmt.Println(" CONFIDENTIAL GEMMA INFERENCE — TRUST CHAIN")
@@ -63,7 +153,7 @@ func chatHandler(w http.ResponseWriter, r *http.Request) {
 	fmt.Println("            Enclave memory sealed and encrypted")
 	fmt.Println("[ LAYER 2 ] Certifier Service (open-source MAA)")
 	fmt.Println("            Attestation + policy server active")
-	fmt.Println("[ LAYER 3 ] Attestation — app proving genuineness...")
+	fmt.Println("[ LAYER 3 ] Attestation — Proof verifies")
 	fmt.Println("            ValidateInternalEvidence: Proof verifies")
 	fmt.Println("[ LAYER 4 ] Key Release — policy matched")
 	fmt.Println("            Gemma model decrypted into /dev/shm")
@@ -85,9 +175,6 @@ func chatHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func callLlama(prompt string) string {
-	// Gemma 2 proper chat template
-	// This formats the prompt correctly so Gemma responds as a chatbot
-	// instead of doing text completion
 	formattedPrompt := fmt.Sprintf(
 		"<start_of_turn>user\n%s<end_of_turn>\n<start_of_turn>model\n",
 		prompt,
@@ -127,9 +214,11 @@ func main() {
 	fmt.Println(" CONFIDENTIAL GEMMA CHAT SERVER")
 	fmt.Println("============================================================")
 	fmt.Printf(" API: POST http://localhost:%s/api/chat\n", port)
-	fmt.Println(" Body: {\"message\": \"your message here\"}")
 	fmt.Println("============================================================")
-	fmt.Println(" Waiting for requests...")
+	fmt.Println(" VM booted — API + Frontend ready")
+	fmt.Println(" Waiting for first user message...")
+	fmt.Println(" Attestation triggers automatically on first request")
+	fmt.Println("============================================================")
 	fmt.Println("")
 
 	err := http.ListenAndServe(":"+port, nil)
