@@ -182,13 +182,13 @@ func callLlama(prompt string) string {
 
 	llamaReq := LlamaRequest{
 		Prompt:      formattedPrompt,
-		NPredict:    100,
+		NPredict:    50,
 		Temperature: 0.7,
 		Stop:        []string{"<end_of_turn>", "<start_of_turn>"},
 	}
 
 	body, _ := json.Marshal(llamaReq)
-	client := &http.Client{Timeout: 300 * time.Second}
+	client := &http.Client{Timeout: 600 * time.Second}
 	resp, err := client.Post(
 		"http://127.0.0.1:8127/completion",
 		"application/json",
