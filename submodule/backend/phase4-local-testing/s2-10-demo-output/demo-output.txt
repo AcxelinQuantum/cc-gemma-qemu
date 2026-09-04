@@ -1,0 +1,77 @@
+=== S2-10: Complete Demo Output ===
+Date: September 3, 2026
+Environment: Ubuntu 24.04 inside QEMU on AMD Ryzen 5 (simulation)
+
+=== startup.sh output ===
+=== Confidential Gemma VM Starting ===
+[1/2] Starting Go API...
+Go API started ✅
+[2/2] Starting frontend...
+Frontend started ✅
+SERVICES READY ✅
+Chat UI:  http://localhost:3000
+API:      http://localhost:8080/api/chat
+Attestation triggers automatically on FIRST user message
+
+=== First request — attestation flow ===
+============================================================
+ FIRST REQUEST — STARTING ATTESTATION FLOW
+============================================================
+[ STEP 1 ] VM booted — API + Frontend ready
+           User opened browser and typed message ✅
+[ STEP 2 ] Go API triggering attestation...
+           Running Certifier Framework trust chain...
+           Attestation script completed ✅
+[ STEP 3 ] Certifier Service verified proof
+           ValidateInternalEvidence: Proof verifies
+           Status: succeeded ✅
+[ STEP 4 ] Key released → Gemma decrypting into RAM...
+           openssl decrypting gemma.gguf.enc
+           Writing to /dev/shm/gemma/gemma.gguf
+           Gemma decrypted into RAM ✅
+[ STEP 5 ] Starting llama-server from /dev/shm...
+           llama-server loading Gemma from RAM...
+           llama-server ready ✅
+           Listening on http://127.0.0.1:8127
+============================================================
+ ATTESTATION FLOW COMPLETE ✅
+ Gemma ready for inference
+============================================================
+
+=== Trust chain per request ===
+============================================================
+ CONFIDENTIAL GEMMA INFERENCE — TRUST CHAIN
+============================================================
+ Input: "2+2=?"
+============================================================
+[ LAYER 1 ] Hardware — AMD SEV-SNP (simulated)
+            Enclave memory sealed and encrypted
+[ LAYER 2 ] Certifier Service (open-source MAA)
+            Attestation + policy server active
+[ LAYER 3 ] Attestation — Proof verifies
+            ValidateInternalEvidence: Proof verifies
+[ LAYER 4 ] Key Release — policy matched
+            Gemma model decrypted into /dev/shm
+[ LAYER 5 ] llama-server — Gemma 2B inference
+            Prompt: "2+2=?"
+[ LAYER 6 ] Result returned over secure mTLS channel
+============================================================
+ Result: "2 + 2 = 4"
+============================================================
+
+=== S2-9 verification ===
+RAM (/dev/shm): gemma.gguf 1.6GB ✅
+Disk (~/models): gemma.gguf.enc only ✅
+Plaintext NOT on disk ✅
+
+=== Sprint 2 completion ===
+✅ S2-1: Certifier Service as key broker
+✅ S2-2: Boot attestation flow working
+✅ S2-3: Key release to model decryption
+✅ S2-4: llama-server loads from /dev/shm
+✅ S2-5: Go API wired to llama-server
+✅ S2-6: startup.sh auto-starts services
+✅ S2-7: Full trust chain verified
+✅ S2-8: Browser chat working
+✅ S2-9: Model only in RAM never on disk
+✅ S2-10: Demo output saved

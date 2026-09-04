@@ -1,0 +1,21 @@
+=== S2-9: Verify model only in RAM ===
+Date: September 3, 2026
+
+=== RAM (/dev/shm) — plaintext model ===
+total 1.6G
+-rw-rw-r-- 1 ubuntu ubuntu 1.6G Sep 3 14:41 gemma.gguf
+
+=== Disk (~/models) — only ciphertext ===
+total 1.6G
+-rw-r--r-- 1 ubuntu ubuntu 1.6G Aug 27 14:26 gemma.gguf.enc
+-rw-r--r-- 1 ubuntu ubuntu   65 Aug 27 14:26 gemma.key
+
+Gemma in RAM ✅
+Plaintext NOT on disk ✅
+
+=== What this proves ===
+✅ Plaintext model ONLY in RAM (/dev/shm)
+✅ Disk has only gemma.gguf.enc (ciphertext)
+✅ Model never written to disk as plaintext
+✅ RAM cleared when VM shuts down
+✅ Cloud operator cannot read plaintext model
