@@ -6,6 +6,7 @@ like Go api server , frontend server and llama server.
 - **AMD SEV-SNP / Certifier Framework:*** Needs direct kernel-level access, Needs /dev/sev-snp (hardware device), Needs /dev/sev-guest (hardware device)
   Cannot work through shared kernel
 - **complete structure**:
+'''
   Ubuntu VM
 ┌─────────────────────────────────────────┐
 │                                         │
@@ -39,6 +40,8 @@ like Go api server , frontend server and llama server.
 │  ║     volume mount only           ║    │
 │  ╚═════════════════════════════════╝    │
 └─────────────────────────────────────────┘
+'''
+
 
 - also we didn't need to dockerize the attestaion because it store in **noble-server-cloudimg-amd64.img**
   cc-gemma-qemu/
