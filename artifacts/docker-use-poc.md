@@ -45,6 +45,7 @@ like Go api server , frontend server and llama server.
 
 - also we didn't need to dockerize the attestaion because it store in **noble-server-cloudimg-amd64.img**
   cc-gemma-qemu/
+```
 │
 ├── docker-compose.yml          ← LAPTOP LEVEL
 │     Installs QEMU
@@ -55,11 +56,12 @@ like Go api server , frontend server and llama server.
 │   ├── noble-server-cloudimg-amd64.img
 |   |   - Ubuntu confidential stack(contains the certfier frmaework , virtee framewrok, attestation trust chain ,gemma model)
 │   └── seed-noble.img
-
+```
 - basically Docker in our POC = just a service manager Starts Go API, Frontend, llama-server automatically ,Nothing to do with security or confidential computing
 Just makes running services easier.
 
 # COMPLETE WORKING OF DOCKER ARCHITECTURE
+```
 
 Your Windows Laptop
 ┌─────────────────────────────────────────────────────┐
@@ -101,6 +103,7 @@ Your Windows Laptop
 │  │  └─────────────────────────────────────────┘  │  │
 │  └───────────────────────────────────────────────┘  │
 └─────────────────────────────────────────────────────┘
+```
 
 # HOW DOCKER IS USEFUL
 - it makes our app to run locally in any PC it will basically install QEMU and will boot our VM
