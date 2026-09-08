@@ -1,0 +1,9 @@
+=== S3-1: Clean Shutdown Verification ===
+Date: September 8, 2026
+
+VM shut down cleanly ✅
+Image verified on laptop:
+  -rw-r--r-- 1 aditya aditya 9.3G Sep 8 11:31 noble-server-cloudimg-amd64.img
+  No errors were found on the image ✅
+  166248/327680 = 50.73% allocated
+  Image end offset: 9947381760
