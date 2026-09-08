@@ -20,8 +20,8 @@ ssh-keygen -f ~/.ssh/known_hosts -R '[localhost]:2222' 2>/dev/null
 nohup qemu-system-x86_64 \
   -machine q35,confidential-guest-support=sev0 \
   -cpu EPYC-v4 \
-  -m 8G \
-  -smp 8 \
+  -m 32G \
+  -smp 16 \
   -object sev-snp-guest,id=sev0,cbitpos=51,reduced-phys-bits=1 \
   -drive file=noble-server-cloudimg-amd64.img,format=qcow2 \
   -drive file=seed-noble.img,format=raw \
