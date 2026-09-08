@@ -1,0 +1,12 @@
+=== S3-4: launch-cvm.sh ===
+Date: September 8, 2026
+Status: Script written ✅
+Testing: Pending — requires Azure DCasv5 hardware
+
+Difference from launch-sim.sh:
+  -machine q35,confidential-guest-support=sev0
+  -cpu EPYC-v4 (real AMD EPYC)
+  -object sev-snp-guest,id=sev0,cbitpos=51
+  These flags enable real AMD SEV-SNP encryption
+  RAM encrypted by hardware ✅
+  Real attestation report from AMD chip ✅
