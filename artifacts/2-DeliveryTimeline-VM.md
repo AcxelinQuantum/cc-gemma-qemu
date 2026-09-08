@@ -98,15 +98,7 @@
 
 ---
 
-### Sprint 3 — Expected Outcomes
 
-- Anyone can boot the confidential Gemma VM with one command
-- Full chat working after fresh boot automatically
-- SEV-SNP launch script ready for Azure DCasv5 deployment
-- Docker makes all services portable and reproducible
-- Repo has complete documentation and scripts
-- Ready to move to Sprint 4 — Azure deployment
----
 
 ## SPRINT 4 — Week 4
 **Goal: Azure sized correctly, image deployed, real SEV-SNP verified, done**
