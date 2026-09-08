@@ -8,4 +8,5 @@ pkill -f "next dev" 2>/dev/null
 sleep 2
 echo "All services stopped ✅"
 echo "Shutting down VM..."
+// for complete shutdown from VM
 sudo shutdown -h now
