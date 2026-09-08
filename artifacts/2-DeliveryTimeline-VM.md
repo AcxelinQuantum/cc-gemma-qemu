@@ -65,31 +65,47 @@
 ---
 
 ## SPRINT 3 — Week 3
-**Goal: VM image packaged and SEV-SNP launch configuration ready**
+
+**Goal: VM image packaged and SEV-SNP launch configuration ready**  
 **Phases: Phase 5 (Package Image) + Phase 6 (SEV-SNP Launch Config)**
 
 ### Epic: EPIC-3 — Image Packaging + Launch Scripts
 
 | Story | Title | Acceptance Criteria | Days |
 |-------|-------|-------------------|------|
-| S3-1 | Clean shutdown and verify image | VM shuts down cleanly, `.qcow2` file intact | Day 1 |
+| S3-1 | Clean shutdown and verify image | VM shuts down cleanly, `.qcow2` intact | Day 1 |
 | S3-2 | Test re-boot from packaged image | Reboot → all services auto-start → chat works | Day 1 |
-| S3-3 | Write simulation launch script | `./launch-sim.sh` boots VM with one command | Day 2 |
-| S3-4 | Write SEV-SNP real hardware launch script | `./launch-cvm.sh` has correct SEV-SNP QEMU flags | Day 2 |
-| S3-5 | Write attestation verification script | `./verify-attestation.sh` runs snpguest verify commands | Day 3 |
-| S3-6 | Test launch-sim.sh locally | VM boots, services start, chat works via script | Day 3 |
-| S3-7 | Test verify-attestation.sh in simulation | Script runs without errors in simulation mode | Day 4 |
-| S3-8 | Write repo README for cc-gemma-qemu | Clear instructions to boot and test locally | Day 4 |
-| S3-9 | Commit all scripts and image info to repo | All files pushed to `cc-gemma-qemu` repo | Day 5 |
-| S3-10 | Final local simulation end-to-end test | Fresh boot from packaged image, full chat flow works | Day 5 |
+| S3-3 | Write simulation launch script | `./launch-sim.sh` boots VM one command | Day 2 |
+| S3-4 | Write SEV-SNP real hardware launch script | `./launch-cvm.sh` has correct SEV-SNP flags | Day 2 |
+| S3-5 | Write attestation verification script | `./verify-attestation.sh` runs snpguest | Day 3 |
+| S3-6 | Test launch-sim.sh locally | VM boots, services start, chat works | Day 3 |
+| S3-7 | Test verify-attestation.sh in simulation | Script runs without errors | Day 4 |
+| S3-8 | Dockerize services inside VM | `docker-compose.yml` starts Go API, Frontend, llama-server | Day 4 |
+| S3-9 | Create laptop docker-compose.yml | `docker-compose up` installs QEMU + boots VM | Day 4 |
+| S3-10 | Commit all scripts and image info to repo | All files pushed to repo | Day 5 |
+| S3-11 | Final local simulation end-to-end test | Fresh boot, Docker services, full chat works | Day 5 |
+
 
 ### Sprint 3 — Definition of Done
+
 - `confidential-gemma.qcow2` is the complete packaged image
 - `./launch-sim.sh` boots it locally with one command
 - `./launch-cvm.sh` ready with real SEV-SNP flags for Azure
 - `./verify-attestation.sh` ready for hardware verification
+- `docker-compose.yml` (VM level) starts all services automatically
+- `docker-compose.yml` (laptop level) installs QEMU + boots VM on any PC
 - All scripts committed to repo with clear README
 
+---
+
+### Sprint 3 — Expected Outcomes
+
+- Anyone can boot the confidential Gemma VM with one command
+- Full chat working after fresh boot automatically
+- SEV-SNP launch script ready for Azure DCasv5 deployment
+- Docker makes all services portable and reproducible
+- Repo has complete documentation and scripts
+- Ready to move to Sprint 4 — Azure deployment
 ---
 
 ## SPRINT 4 — Week 4
