@@ -1,0 +1,29 @@
+=== S3-5: Attestation Verification Output ===
+Date: September 8, 2026
+Environment: Ubuntu 24.04 inside QEMU (simulation)
+
+[ STEP 1 ] Checking SEV-SNP availability...
+[ FAIL ] - Error reading MSR: Failed to get bit values
+SEV-SNP: SIMULATED ⚠️
+(Expected on laptop — no real SEV-SNP hardware)
+
+[ STEP 2 ] snpguest 0.10.0
+
+[ STEP 3 ] Certifier Framework trust chain:
+ValidateInternalEvidence: Proof verifies
+Status: succeeded
+SSL client read: Hi from your secret server
+
+[ STEP 4 ] Key broker: OK ✅
+
+[ STEP 5 ] Encrypted model: OK ✅
+           Plaintext NOT on disk ✅
+
+============================================================
+ ATTESTATION VERIFICATION COMPLETE ✅
+============================================================
+Note: On real Azure DCasv5:
+  snpguest ok → SEV-SNP AVAILABLE
+  snpguest report → real hardware report
+  snpguest verify → verified by AMD certs
+============================================================
