@@ -1,0 +1,35 @@
+============================================================
+ CONFIDENTIAL GEMMA — SIMULATION MODE
+ AMD SEV-SNP: SIMULATED
+============================================================
+# Host [localhost]:2222 found: line 1
+# Host [localhost]:2222 found: line 2
+# Host [localhost]:2222 found: line 3
+/home/aditya/.ssh/known_hosts updated.
+Original contents retained as /home/aditya/.ssh/known_hosts.old
+VM PID: 15403
+Waiting 90 seconds for boot...
+Starting services...
+Warning: Permanently added '[localhost]:2222' (ED25519) to the list of known hosts.
+ubuntu@localhost's password:
+=== Confidential Gemma VM Starting ===
+[1/2] Starting Go API...
+Go API started ✅ (PID: 1054)
+[2/2] Starting frontend...
+Frontend started ✅ (PID: 1062)
+
+============================================================
+ SERVICES READY ✅
+============================================================
+ Chat UI:  http://localhost:3000
+ API:      http://localhost:8080/api/chat
+============================================================
+ Attestation + Gemma + llama-server starts
+ automatically on FIRST user message
+============================================================
+
+============================================================
+ VM READY ✅
+ Chat UI:  http://localhost:3000
+ API:      http://localhost:8080/api/chat
+============================================================
