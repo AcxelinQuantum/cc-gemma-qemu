@@ -1,5 +1,5 @@
 === S3-5: Attestation Verification Output ===
-Date: September 8, 2026
+Date: September 9, 2026
 Environment: Ubuntu 24.04 inside QEMU (simulation)
 
 [ STEP 1 ] Checking SEV-SNP availability...
