@@ -5,7 +5,7 @@ tail -f /tmp/llama.log
 tail -f /tmp/api.log
 
 # Frontend logs
-tail -f /tmp/frontend.log
+  ssh -p 2222 ubuntu@localhost "tail -f /tmp/frontend.log"
 
 # Certifier attestation logs
 tail -f /tmp/attest.log
