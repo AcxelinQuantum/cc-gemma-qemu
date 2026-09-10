@@ -32,7 +32,7 @@ nohup qemu-system-x86_64 \
 
 echo "VM PID: $!"
 echo "Waiting 90 seconds for boot..."
-sleep 90
+sleep 120
 
 echo "Starting services..."
 ssh -p 2222 -o StrictHostKeyChecking=no ubuntu@localhost "~/startup.sh"
