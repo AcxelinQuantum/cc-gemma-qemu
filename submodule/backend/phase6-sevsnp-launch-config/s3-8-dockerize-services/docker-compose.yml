@@ -1,0 +1,36 @@
+cat > ~/app/docker-compose.yml << 'EOF'
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: /home/ubuntu
+      dockerfile: /home/ubuntu/app/Dockerfile.api
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: /home/ubuntu
+      dockerfile: /home/ubuntu/app/Dockerfile.frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  llama:
+    build:
+      context: /home/ubuntu
+      dockerfile: /home/ubuntu/app/Dockerfile.llama
+    ports:
+      - "8127:8127"
+    volumes:
+      - /dev/shm/gemma:/dev/shm/gemma
+    network_mode: host
+    restart: unless-stopped
+EOF
+
+echo "All Docker files created ✅"
+ls ~/app/
