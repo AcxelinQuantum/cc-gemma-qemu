@@ -1,0 +1,9 @@
+services:
+  confidential-gemma:
+    image: ubuntu:24.04
+    privileged: true
+    network_mode: host
+    volumes:
+      - ./vm-images:/vm
+      - ./startup-docker.sh:/startup-docker.sh
+    command: bash /startup-docker.sh
