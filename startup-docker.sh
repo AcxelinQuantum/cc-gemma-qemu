@@ -22,6 +22,37 @@ sshpass -p confidential123 ssh \
   -p 2222 ubuntu@localhost \
   "~/startup.sh"
 
-echo "All services started ✅"
-echo "Open http://localhost:3000"
+echo ""
+echo "=== Verifying everything running inside VM ==="
+sshpass -p confidential123 ssh \
+  -o StrictHostKeyChecking=no \
+  -p 2222 ubuntu@localhost "
+echo '=== VM hostname ===' &&
+hostname &&
+echo '' &&
+echo '=== Services running ===' &&
+ps aux | grep -E 'server|next|llama' | grep -v grep &&
+echo '' &&
+echo '=== VirTEE ===' &&
+snpguest --version &&
+snpguest ok 2>/dev/null && echo 'SEV-SNP: AVAILABLE ✅' || echo 'SEV-SNP: SIMULATED ⚠️' &&
+echo '' &&
+echo '=== Certifier Framework ===' &&
+ls ~/certifier-framework-for-confidential-computing/certifier_service/simpleserver && echo 'Certifier OK ✅' &&
+echo '' &&
+echo '=== Gemma model ===' &&
+ls -lh ~/models/gemma.gguf.enc && echo 'Encrypted model OK ✅' &&
+echo '' &&
+echo '=== All services verified ✅ ==='
+"
+
+echo ""
+echo "============================================================"
+echo " ALL SERVICES RUNNING INSIDE VM ✅"
+echo "============================================================"
+echo " Chat UI:  http://localhost:3000"
+echo " API:      http://localhost:8080/api/chat"
+echo "============================================================"
+echo " Attestation triggers on FIRST user message"
+echo "============================================================"
 tail -f /dev/null
