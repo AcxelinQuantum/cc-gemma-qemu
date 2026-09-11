@@ -1,6 +1,6 @@
 services:
   confidential-gemma:
-    image: ubuntu:24.04
+    build: .
     privileged: true
     network_mode: host
     volumes:
