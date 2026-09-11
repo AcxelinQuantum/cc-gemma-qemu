@@ -7,17 +7,24 @@ echo "============================================================"
 echo " CERTIFIER SERVICE AS KEY BROKER"
 echo "============================================================"
 
-# Clean old policy stores
+echo ""
+echo "[ VirTEE ] Checking AMD SEV-SNP hardware..."
+snpguest ok 2>/dev/null && \
+  echo "           SEV-SNP: AVAILABLE ✅" || \
+  echo "           SEV-SNP: SIMULATED ⚠️ (laptop — no real hardware)"
+echo "           snpguest version: $(snpguest --version 2>&1)"
+
+echo ""
+echo "[ CERTIFIER ] Running attestation..."
 rm -f $EXAMPLE_DIR/app1_data/policy_store.datica-test
 rm -f $EXAMPLE_DIR/app2_data/policy_store.datica-test
 
-# Run full trust chain
-echo "Running attestation..."
 cd $EXAMPLE_DIR
 ./run-test.sh run 2>&1 | tee /tmp/attest.log &
 sleep 45
 kill %1 2>/dev/null
 
+echo ""
 echo "=== Results ==="
 grep -E "Proof verifies|Status: succeeded|SSL client read" /tmp/attest.log
 
@@ -43,17 +50,5 @@ if grep -q "Status: succeeded" /tmp/attest.log; then
   echo "============================================================"
 else
   echo "Attestation FAILED ❌ — key NOT released"
-  echo "Gemma stays encrypted — no inference possible"
   exit 1
 fi
-
-# S2-4: Start llama-server loading from RAM
-echo "Starting llama-server from /dev/shm..."
-pkill -f llama-server 2>/dev/null
-sleep 1
-~/llama.cpp/build/bin/llama-server \
-  --model /dev/shm/gemma/gemma.gguf \
-  --host 127.0.0.1 \
-  --port 8127 \
-  --ctx-size 2048 > /tmp/llama.log 2>&1 &
-echo "llama-server started ✅ (PID: $!)"
