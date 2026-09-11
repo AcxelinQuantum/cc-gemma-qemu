@@ -56,6 +56,20 @@ func ensureGemmaReady() error {
 	time.Sleep(500 * time.Millisecond)
 
 	fmt.Println("")
+	fmt.Println("[ VirTEE ] Checking AMD SEV-SNP hardware...")
+	snpCmd := exec.Command("snpguest", "ok")
+	snpOut, _ := snpCmd.CombinedOutput()
+	if strings.Contains(string(snpOut), "FAIL") || strings.Contains(string(snpOut), "Error") {
+		fmt.Println("           SEV-SNP: SIMULATED ⚠️ (laptop — no real hardware)")
+	} else {
+		fmt.Println("           SEV-SNP: AVAILABLE ✅ (real hardware)")
+	}
+	versionCmd := exec.Command("snpguest", "--version")
+	versionOut, _ := versionCmd.CombinedOutput()
+	fmt.Printf("           snpguest version: %s", string(versionOut))
+	time.Sleep(500 * time.Millisecond)
+
+	fmt.Println("")
 	fmt.Println("[ STEP 2 ] Go API triggering attestation...")
 	fmt.Println("           Running Certifier Framework trust chain...")
 	cmd := exec.Command("/bin/bash", "/home/ubuntu/key-broker/attest-and-release.sh")
@@ -133,7 +147,6 @@ func chatHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Trigger attestation on first request only
 	err = ensureGemmaReady()
 	if err != nil {
 		json.NewEncoder(w).Encode(ChatResponse{
