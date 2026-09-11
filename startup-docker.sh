@@ -1,8 +1,4 @@
 #!/bin/bash
-echo "=== Installing packages ==="
-apt-get update -qq
-apt-get install -y qemu-system-x86 openssh-client sshpass
-
 echo "=== Starting VM ==="
 cd /vm
 qemu-system-x86_64 \
@@ -19,8 +15,7 @@ sleep 150
 echo "Starting services inside VM..."
 sshpass -p confidential123 ssh \
   -o StrictHostKeyChecking=no \
-  -p 2222 ubuntu@localhost \
-  "~/startup.sh"
+  -p 2222 ubuntu@localhost "~/startup.sh"
 
 echo ""
 echo "=== Verifying everything running inside VM ==="
@@ -42,8 +37,7 @@ ls ~/certifier-framework-for-confidential-computing/certifier_service/simpleserv
 echo '' &&
 echo '=== Gemma model ===' &&
 ls -lh ~/models/gemma.gguf.enc && echo 'Encrypted model OK ✅' &&
-echo '' &&
-echo '=== All services verified ✅ ==='
+echo '=== All verified ✅ ==='
 "
 
 echo ""
@@ -52,7 +46,5 @@ echo " ALL SERVICES RUNNING INSIDE VM ✅"
 echo "============================================================"
 echo " Chat UI:  http://localhost:3000"
 echo " API:      http://localhost:8080/api/chat"
-echo "============================================================"
-echo " Attestation triggers on FIRST user message"
 echo "============================================================"
 tail -f /dev/null
