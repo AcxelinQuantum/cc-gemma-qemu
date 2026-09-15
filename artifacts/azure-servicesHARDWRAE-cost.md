@@ -28,6 +28,6 @@ once we use the azure service it provide three things:
 - Public IP Address (Standard IPv4): $0.005 per hour 
 
 - Total Exact Hourly Cost: $0.356 per hour
-- **we can do ur deployment along with test for 3hour it will take roughly $1.06 which is under $2 for testing**
+- **we can do our deployment along with test for 3hour it will take roughly $1.06 which is under $2 for testing**
 
 
