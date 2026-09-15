@@ -3,7 +3,7 @@
 - Standard_DC4as_v5: it provides 4Vcpu cores and 16gb ram
 - Standard_DC8as_v5: it provides 8Vcpu cores and 32gb ram
 
-# COST ANALYSIS
+# COST ANALYSIS ROUGH ESTIMATED
 
 | Resource Line Item | 4-Core (`Standard_DC4as_v5`) | 8-Core (`Standard_DC8as_v5`) |
 | :--- | :--- | :--- |
