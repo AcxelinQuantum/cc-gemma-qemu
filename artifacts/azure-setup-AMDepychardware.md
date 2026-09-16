@@ -1,4 +1,4 @@
-# STEPS TO DO TE SETUP
+# STEPS TO DO SETUP
 - **Step 1** — Convert qcow2 to VHD (laptop terminal first)
 bash
 cd ~/confidential-gemma
