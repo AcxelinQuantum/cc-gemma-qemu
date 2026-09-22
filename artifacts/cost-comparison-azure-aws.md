@@ -45,13 +45,9 @@
 | Azure | $0 | ~$5/mo | **~$5/mo** |
 | AWS | $0 | ~$2.40/mo | **~$2.40/mo** |
 
-> Storage is always billed whether VM is running or stopped — it is auto-created and cannot be removed unless the VM is deleted.
+> Storage is always billed whether VM is running or stopped — because it is auto-created when VM launched  and cannot be removed unless the VM is deleted.
 
-### Scenario 3 — Sprint Testing (VM running ~10 days/month)
-| Cloud | CPU + RAM | Storage (auto) | Total |
-|---|---|---|---|
-| Azure | ~$44/mo | ~$5/mo | **~$49/mo** |
-| AWS | ~$42/mo | ~$2.40/mo | **~$44/mo** |
+
 
 > **Note:** These costs are for the VM infrastructure only — the hardware testing environment. They do not include any application hosting, production deployment, or additional services.
 
@@ -61,7 +57,7 @@
 
 - Both Azure and AWS cost roughly the **same** for equivalent SEV-SNP hardware
 - This is a **testing/development VM** — not a production server
-- The VM can be **stopped between test sessions** — storage persists, cost drops to near zero
+- The VM can be **stopped between test sessions(to stop billing)** — storage persists(it is auto cretaed and billed for month only when VM launched )
 - **No additional storage account or blob storage needed** — image comes directly from Marketplace on both clouds
 - Costs are **on-demand** (pay per hour) — no upfront commitment required
 
