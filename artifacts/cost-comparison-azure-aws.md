@@ -23,9 +23,8 @@
 | **CPU + RAM rate (hourly)** | ~$0.1808/hr | ~$0.1728/hr |
 | **CPU + RAM (monthly, running 24/7)** | ~$132/mo | ~$126/mo |
 | | | |
-| **Storage — OS disk (auto-created)** | 30 GB — ~$0.17/GB-mo | 30 GB — $0.08/GB-mo |
-| **Storage monthly cost** | ~$5/mo | ~$2.40/mo |
-| *(billed even when VM is stopped)* | | |
+| **Storage — OS/root EBS disk (auto-created, &billed when vm launch)** | 30 GB — ~$0.17/GB-mo | 30 GB — $0.08/GB-mo |
+| **Storage monthly cost(billed even when VM stopped** | ~$5/mo | ~$2.40/mo |
 | | | |
 | **Total (CPU + Storage, running 24/7)** | **~$137/mo** | **~$128/mo** |
 | **Total (Storage only, VM stopped)** | **~$5/mo** | **~$2.40/mo** |
