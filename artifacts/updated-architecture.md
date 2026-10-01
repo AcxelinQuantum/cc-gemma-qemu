@@ -107,7 +107,54 @@ VCEK private key
 If you don't have the real chip → you don't have VCEK private key
 If you don't have VCEK private key → you cannot sign the SNP report
 If SNP report is not signed correctly → Certifier rejects immediately
+# KEY POINTS 
+```
+Certifier asks vTPM:
+  "Give me a signed quote of your PCR bank"
+        │
+        ▼
+vTPM internally:
+  1. Reads all PCR values (PCR 0 through PCR 23)
+  2. Packages them into a quote structure:
+     {
+       PCR 0:  abc123...   ← firmware measurement
+       PCR 1:  def456...   ← BIOS config
+       ...
+       PCR 23: 80b22460... ← your SNP fingerprint
+       nonce:  <fresh random> ← prevents replay
+     }
+  3. Signs the whole package with AK PRIVATE KEY
+     signature = AK_private_key( SHA256(quote) )
 
+        │
+        ▼
+vTPM returns:
+  - quote data (all PCR values)
+  - signature (AK private key signed it)
+```
+
+```
+Certifier has AK PUBLIC KEY (from AKCert)
+
+Certifier checks:
+  verify( signature, quote_data, AK_public_key )
+        │
+        ▼
+  If signature valid ✅
+  → "These PCR values are genuine"
+  → "They came from the real vTPM"
+  → "Nobody tampered with them"
+```
+EK (Endorsement Key)
+  → identity key — proves vTPM is genuine
+  → never used for signing quotes directly
+  → too sensitive to expose for signing
+
+AK (Attestation Key)
+  → created inside same vTPM
+  → AKCert proves AK lives inside same vTPM as EK
+  → designed specifically for signing quotes
+  → safe to use repeatedly for signing
 # PCR 23 
 What PCR means:
 
