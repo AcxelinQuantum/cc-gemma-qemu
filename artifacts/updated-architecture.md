@@ -95,13 +95,14 @@ AMD PSP verification proves ALL of this in one shot:
 ✅ Azure cannot read your RAM (hypervisor excluded)
 
 Why it's unfakeable:
-
+```
 VCEK private key
   │
   ├── lives inside AMD PSP silicon
   ├── burned during chip manufacturing
   ├── no export instruction exists in PSP firmware
   └── AMD derives it from chip fuses — unique per die
+```
 
 If you don't have the real chip → you don't have VCEK private key
 If you don't have VCEK private key → you cannot sign the SNP report
