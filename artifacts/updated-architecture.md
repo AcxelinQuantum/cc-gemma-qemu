@@ -1,4 +1,5 @@
 # ARCHITECTURE OF MODEL
+```
 
 ┌─────────────────────────────────────────────┐
 │         EVIDENCE COLLECTION (PARALLEL)      │
@@ -79,7 +80,7 @@
             Gemma decrypted into /dev/shm
             llama-server starts
             Chat is live ✅
-
+```
 # HOW CHIP VERIFICATION IS DONE 
 AMD PSP verification is used to prove genuine hardware.
 
