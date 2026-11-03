@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confidential VM platform prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F6F8; --surface:#FFFFFF; --surface-2:#EDF1F4; --ink:#15212C; --muted:#5A6774; --line:#D8DFE6;
+  --ok:#0B7A75; --ok-soft:#DDF1EE; --key:#9A6110; --key-soft:#FAEFD8; --bad:#B42318; --bad-soft:#FCE8E6;
+  --wait:#A3AEB9; --focus:#1D4ED8; --term-bg:#0F1B24; --term-ink:#D7E3EC; --term-dim:#7F93A3; --term-cmd:#9FD8D2;
+  --sans:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+  --mono:"IBM Plex Mono","Cascadia Mono",Consolas,ui-monospace,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0D141A; --surface:#141D25; --surface-2:#1A252F; --ink:#E4EBF1; --muted:#98A6B3; --line:#26323D;
+    --ok:#45C4B8; --ok-soft:#0F2D2A; --key:#E3A64B; --key-soft:#33250E; --bad:#F08A7E; --bad-soft:#3A1713;
+    --wait:#5C6B78; --focus:#8AB0FF; --term-bg:#081118;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.muted{color:var(--muted)} .small{font-size:13px} .mono{font-family:var(--mono);font-size:13px}
+
+/* shell */
+.shell{display:grid;grid-template-columns:224px minmax(0,1fr) 296px;min-height:100vh}
+.nav{background:var(--surface);border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:2px}
+.brand{font-weight:600;font-size:17px;letter-spacing:-.01em;margin:0 8px}
+.brand-sub{color:var(--muted);font-size:13px;margin:0 8px 18px}
+.navi{background:none;border:0;text-align:left;padding:8px 10px;border-radius:7px;cursor:pointer;font-size:14px}
+.navi:hover{background:var(--surface-2)}
+.navi[aria-current="page"]{background:var(--surface-2);font-weight:600}
+.who{margin-top:auto;padding:14px 8px 0;border-top:1px solid var(--line);display:grid;gap:6px}
+.who-actions{display:flex;gap:14px;flex-wrap:wrap}
+.linkbtn{background:none;border:0;padding:0;color:var(--focus);cursor:pointer;text-decoration:underline;text-underline-offset:2px;font-size:14px;text-align:left}
+.main{padding:26px 40px 64px;min-width:0}
+.main-inner{max-width:900px}
+.strip{font-size:13px;color:var(--muted);border:1px dashed var(--line);border-radius:7px;padding:6px 10px;margin:0 0 22px;max-width:900px}
+h1{font-size:27px;line-height:1.2;letter-spacing:-.02em;font-weight:600;margin:0 0 6px}
+.lede{color:var(--muted);margin:0 0 24px;max-width:66ch}
+h2{font-size:17px;font-weight:600;margin:30px 0 10px}
+
+/* controls */
+.btn{border:1px solid var(--line);background:var(--surface);padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:500;font-size:14px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.btn.danger{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input[type=text],input[type=password],input[type=number],textarea,select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+textarea{resize:vertical}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:14px;max-width:620px}
+.panel label{display:grid;gap:5px;font-size:14px;font-weight:500}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:6px}
+legend{font-weight:600;font-size:14px;margin-bottom:6px;padding:0}
+.choice{display:flex;gap:10px;align-items:flex-start;font-weight:400 !important;cursor:pointer}
+.choice input{margin-top:4px}
+.choice .muted{font-size:13px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.err{color:var(--bad);margin:0;font-size:14px}
+.note{background:var(--surface-2);border-radius:8px;padding:10px 12px;margin:0 0 16px}
+.alert{border-radius:10px;padding:12px 14px;margin:0 0 16px;border:1px solid var(--line);background:var(--surface)}
+.alert.bad{background:var(--bad-soft);border-color:color-mix(in srgb,var(--bad) 35%,transparent)}
+.alert.ok{background:var(--ok-soft);border-color:color-mix(in srgb,var(--ok) 35%,transparent)}
+.alert .actions{margin-top:10px}
+
+/* pills */
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:500;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.key{background:var(--key-soft);color:var(--key)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+
+/* the chain of trust: used for every step list */
+.chain{list-style:none;margin:0;padding:0}
+.chain li{position:relative;padding:0 0 14px 32px}
+.chain li::before{content:"";position:absolute;left:8px;top:20px;bottom:0;width:2px;background:var(--line)}
+.chain li:last-child::before{display:none}
+.chain li.done::before{background:var(--ok)}
+.chain .dot{position:absolute;left:0;top:3px;width:18px;height:18px;border-radius:50%;border:2px solid var(--wait);background:var(--surface);display:grid;place-items:center}
+.chain li.done .dot{border-color:var(--ok);background:var(--ok)}
+.chain li.done .dot::after{content:"";width:4px;height:8px;border:solid var(--surface);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.chain li.current .dot{border-color:var(--ok);animation:pulse 1.1s ease-in-out infinite}
+.chain li.failed .dot{border-color:var(--bad);background:var(--bad)}
+.chain li.failed .dot::after{content:"";width:8px;height:2px;background:var(--surface)}
+.chain .t{font-weight:500}
+.chain .s{color:var(--muted);font-size:13px}
+.chain .lines{margin:4px 0 0;padding:0;list-style:none;font-size:13px;color:var(--muted)}
+.chain .lines li{padding:0 0 2px;border:0}
+.chain .lines li::before{display:none}
+.chain .lines .warn{color:var(--bad)}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 45%,transparent)}50%{box-shadow:0 0 0 6px transparent}}
+.attest{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px 4px;margin:0 0 18px;max-width:620px}
+.attest h2{margin:0 0 12px;font-size:15px}
+
+/* chat */
+.chatlog{display:flex;flex-direction:column;gap:10px;margin:0 0 14px;max-width:760px}
+.msg{max-width:62ch;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.msg.you{align-self:flex-end;background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.composer{display:flex;gap:8px;max-width:760px}
+
+/* lists and tables */
+.applist{list-style:none;margin:0;padding:0;max-width:820px}
+.applist li{display:flex;justify-content:space-between;gap:18px;padding:16px 0;border-bottom:1px solid var(--line);align-items:center}
+.appname{font-weight:600}
+.app-side{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:20px;max-width:620px}
+.empty p{margin:0 0 4px}
+.tblwrap{overflow-x:auto;max-width:100%}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-weight:600;color:var(--muted);font-size:13px;border-bottom:1px solid var(--line);padding:8px 10px 8px 0;white-space:nowrap}
+.tbl td{border-bottom:1px solid var(--line);padding:9px 10px 9px 0;vertical-align:top}
+.kv{display:grid;grid-template-columns:190px minmax(0,1fr);gap:7px 16px;margin:0 0 16px;max-width:760px}
+.kv dt{color:var(--muted)} .kv dd{margin:0;word-break:break-all}
+.labels{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-width:520px}
+.labels li{display:grid;grid-template-columns:170px minmax(0,1fr) 44px;gap:10px;align-items:center}
+.bar{height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden}
+.bar span{display:block;height:100%;background:var(--ok)}
+.result{margin-top:20px;max-width:620px}
+.result .big{font-size:30px;font-weight:600;letter-spacing:-.02em;margin:0}
+.preview{margin:4px 0 0}
+.preview img{max-width:240px;border-radius:8px;border:1px solid var(--line);display:block}
+.preview figcaption{font-size:13px;color:var(--muted);margin-top:4px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:28px;align-items:start}
+.term{background:var(--term-bg);color:var(--term-ink);font-family:var(--mono);font-size:13px;line-height:1.55;border-radius:10px;padding:14px 16px;min-height:300px;max-height:470px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.term .cmd{color:var(--term-cmd)} .term .dim{color:var(--term-dim)}
+.checks{list-style:none;margin:0;padding:0;max-width:820px}
+.checks li{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.box{width:18px;height:18px;border:2px solid var(--wait);border-radius:4px;flex:none;margin-top:3px;display:grid;place-items:center}
+.checks li.on .box{background:var(--ok);border-color:var(--ok)}
+.checks li.on .box::after{content:"";width:4px;height:8px;border:solid var(--surface);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.progress{font-weight:600}
+.attacks{list-style:none;margin:0;padding:0;max-width:820px}
+.attacks li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.attacks .btn,.applist .btn{flex:none}
+
+/* the enclave spine */
+.spine{background:var(--surface);border-left:1px solid var(--line);padding:22px 20px 40px;position:sticky;top:0;height:100vh;overflow:auto}
+.spine-state{font-size:34px;line-height:1.1;font-weight:600;letter-spacing:-.03em;margin:2px 0}
+.spine-state.ok{color:var(--ok)} .spine-state.wait{color:var(--key)}
+.spine-chain{margin:18px 0 6px}
+.spine-h{font-size:14px;font-weight:600;margin:20px 0 6px}
+.svcs{list-style:none;margin:0 0 8px;padding:0}
+.svcs li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.sdot{width:9px;height:9px;border-radius:50%;background:var(--wait)}
+.sdot.ok{background:var(--ok)} .sdot.key{background:var(--key)} .sdot.bad{background:var(--bad)}
+.svc-meta{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ev{padding:7px 0;border-bottom:1px solid var(--line)}
+.ev.warn strong{color:var(--key)} .ev.danger strong{color:var(--bad)}
+
+/* login */
+.login{max-width:440px;margin:7vh auto;padding:0 20px}
+.login .panel{max-width:none}
+.demo-accts{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:14px}
+
+.landing{max-width:660px;margin:6vh auto;padding:0 20px}
+.vmbox{border:1.5px solid var(--ok);border-radius:12px;padding:14px 16px;margin:6px 0 22px;background:var(--ok-soft)}
+.vmbox-top{font-size:12.5px;color:var(--ok);font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:7px}
+.vmbox-top::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.vmbox-apps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.appchip{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13.5px;font-weight:500}
+.vmbox-foot{font-size:12px;color:var(--muted)}
+.vmcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:28px}
+.ebadge{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--ok);background:var(--ok-soft);padding:4px 11px;border-radius:999px;margin-bottom:14px;font-weight:500}
+.ebadge::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.vmmeta{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin:2px 0 22px}
+.portals{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.portal{text-align:left;display:flex;flex-direction:column;gap:6px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer}
+.portal:hover{border-color:var(--focus)}
+.portal strong{font-size:15px} .portal span{font-size:13px;color:var(--muted)} .portal .tag{font-size:11.5px;color:var(--ok)}
+@media (max-width:560px){ .portals{grid-template-columns:1fr} }
+.consoles{display:flex;gap:6px;margin:0 8px 14px}
+.cbtn{flex:1;border:1px solid var(--line);background:var(--surface);padding:6px 8px;border-radius:7px;cursor:pointer;font-size:12.5px;color:var(--muted)}
+.cbtn.on{background:var(--ink);color:var(--surface);border-color:var(--ink);font-weight:600}
+.layer-tag{font-weight:500;color:var(--ok)}
+.caught{font-size:13px;color:var(--muted);margin-top:4px;padding-left:10px;border-left:2px solid var(--ok)}
+.statusrow{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 16px}
+.schip{border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:150px;background:var(--surface)}
+.schip .lab{font-size:12px;color:var(--muted)} .schip .val{font-weight:600;font-size:15px}
+.schip.bad .val{color:var(--bad)} .schip.wait .val{color:var(--key)} .schip.ok .val{color:var(--ok)}
+.fired{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.lp{padding:3px 10px;border-radius:999px;font-size:12px;border:1px solid var(--line);color:var(--muted)}
+.lp.on{background:var(--ok-soft);color:var(--ok);border-color:transparent;font-weight:500}
+.toast{position:fixed;right:20px;bottom:20px;background:var(--ink);color:var(--surface);padding:10px 14px;border-radius:9px;max-width:380px;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+
+@media (max-width:1180px){
+  .shell{grid-template-columns:210px minmax(0,1fr)}
+  .spine{grid-column:1 / -1;position:static;height:auto;border-left:0;border-top:1px solid var(--line)}
+}
+@media (max-width:900px){ .two{grid-template-columns:1fr} }
+@media (max-width:720px){
+  .shell{grid-template-columns:1fr}
+  .nav{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line);padding:14px}
+  .brand-sub{display:none}
+  .who{margin-top:8px;width:100%}
+  .main{padding:20px 16px 48px}
+  .kv{grid-template-columns:1fr}
+  .labels li{grid-template-columns:120px minmax(0,1fr) 40px}
+}
+@media (prefers-reduced-motion: reduce){ .chain li.current .dot{animation:none} }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script>
+(function () {
+  'use strict';
+
+  /* ------------------------------------------------------------ helpers */
+  var FAST = window.CG_FAST === true;
+  var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, FAST ? 0 : (reduced ? Math.min(ms, 80) : ms)); }); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function hex(n) {
+    var a = new Uint8Array(n);
+    if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(a);
+    else for (var i = 0; i < n; i++) a[i] = Math.floor(Math.random() * 256);
+    return Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+  }
+  function clock() { return new Date().toTimeString().slice(0, 8); }
+  function shortHash(h) { return h.length > 24 ? h.slice(0, 15) + '…' + h.slice(-6) : h; }
+  function slug(name) { return String(name).toLowerCase().replace(/\.(tar|tgz|gz)$/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30) || 'my-app'; }
+  var MY_IP = '198.51.100.7';
+  function field(form, name) { return form.querySelector('[name="' + name + '"]'); }
+
+  /* ------------------------------------------------------------ fixed content */
+  var GEMMA_STEPS = [
+    ['VM booted, API ready', 'The backend answers on the VM'],
+    ['AMD SEV-SNP hardware verified', 'Report read through the vTPM and signed by AMD'],
+    ['Certifier proof verified', 'Self-hosted Certifier: proof verifies'],
+    ['Key released from the TPM chip', 'Never written to disk'],
+    ['Gemma running from encrypted RAM', 'Model decrypted into /dev/shm'],
+    ['Answer returned from the enclave', 'Plain HTTP in this demo, so use test prompts']
+  ];
+  var STAGES = ['Upload', 'Inspect', 'Scan, then admin approves', 'Lock, same as Gemma', 'Start', 'Verify and publish'];
+  var IMAGES = {
+    classifier: { file: 'image-classifier.tar', name: 'image-classifier', title: 'Image classifier', kind: 'classifier', repo: 'cg/image-classifier', arch: 'linux/amd64', port: 8080, user: '10001', size: '312 MB', health: 'its own health check', trivy: [0, 0, 1, 4], about: 'Upload a photo and get labels such as cat or car.', secrets: 'classifier' },
+    sentiment: { file: 'sentiment.tar', name: 'sentiment', title: 'Sentiment analysis', kind: 'sentiment', repo: 'cg/sentiment', arch: 'linux/amd64', port: 8080, user: '10001', size: '1.6 GB', health: 'its own health check', trivy: [0, 0, 2, 6], about: 'Text in, positive or negative out.', secrets: 'sentiment' },
+    arm: { file: 'arm-only-tool.tar', name: 'arm-only-tool', title: 'ARM-only tool', kind: 'generic', repo: 'cg/arm-only-tool', arch: 'linux/arm64', port: 8080, user: '10001', size: '88 MB', health: 'waiting until its port answers', trivy: [0, 0, 0, 1], about: 'A tool built only for ARM chips.', secrets: 'none' },
+    noport: { file: 'no-port-service.tar', name: 'no-port-service', title: 'Service with no declared port', kind: 'generic', repo: 'cg/no-port-service', arch: 'linux/amd64', port: null, user: '0', size: '140 MB', health: 'waiting until its port answers', trivy: [0, 1, 3, 9], about: 'A web service whose image does not say which port it uses.', secrets: 'none' }
+  };
+  var SECRETS = {
+    classifier: { file: 'classifier-secrets.zip', files: ['secure/model.onnx (MobileNet, about 14 MB)', 'secure/labels.json'] },
+    sentiment: { file: 'sentiment-secrets.zip', files: ['app/model/model.safetensors (DistilBERT, about 255 MB)', 'app/model/config.json', 'app/model/tokenizer.json'] },
+    none: { file: 'No secret files', files: [] }
+  };
+  var SAMPLES = [
+    { k: 'cat', emoji: '\uD83D\uDC31', bg: '#E8D9C4' },
+    { k: 'car', emoji: '\uD83D\uDE97', bg: '#CFE0EE' },
+    { k: 'pizza', emoji: '\uD83C\uDF55', bg: '#F1E3C8' },
+    { k: 'dog', emoji: '\uD83D\uDC36', bg: '#DCE8D3' }
+  ];
+  var LABELS = {
+    cat: ['tabby cat', 'tiger cat', 'Egyptian cat'], dog: ['golden retriever', 'Labrador retriever', 'beagle'],
+    car: ['sports car', 'convertible', 'racer'], pizza: ['pizza', 'French loaf', 'bagel'],
+    bird: ['goldfinch', 'robin', 'house finch'], cup: ['coffee mug', 'espresso', 'cup'], phone: ['cellular telephone', 'remote control', 'hand-held computer']
+  };
+  var GENERIC_LABELS = ['laptop', 'desk', 'monitor', 'notebook', 'water bottle', 'backpack', 'sunglasses', 'table lamp', 'street sign', 'coffee mug'];
+  var POS = ['good', 'great', 'love', 'excellent', 'happy', 'amazing', 'nice', 'best', 'awesome', 'fast', 'easy', 'helpful', 'like', 'wonderful', 'clean'];
+  var NEG = ['bad', 'terrible', 'hate', 'awful', 'poor', 'worst', 'sad', 'slow', 'broken', 'angry', 'bug', 'bugs', 'crash', 'crashes', 'confusing'];
+
+  var CHECKS = [
+    { group: 'Phase 1 is done when', items: [
+      ['p1-result', 'A logged-in user gets a sentiment result through the website', 'Phase 1 by hand, then Apps, Sentiment analysis, Run'],
+      ['p1-locked', 'The locked file on disk holds no readable weights, and readable weights exist only in RAM', 'Phase 1 by hand, step 6'],
+      ['p1-reboot', 'After a VM reboot, the app comes back on its own', 'After Phase 1: Apps and users, Simulate a VM reboot'],
+      ['p1-refused', 'A changed locked file and an unapproved image are both refused', 'Security: Change a locked file, and Start an unapproved image'],
+      ['p1-internet', 'The app cannot reach the internet', 'After Phase 1: Security, App tries the internet'],
+      ['p1-written', 'Every value set by hand is written down: that list is what Phase 2 must automate', 'Phase 1 by hand, last step']
+    ] },
+    { group: 'Phase 2 is done when', items: [
+      ['p2-classifier', 'The image classifier deploys through Upload and Approve, all six steps turn green, and it labels a photo', 'Deploy an app with the image classifier, approve it, then classify a photo'],
+      ['p2-waits', 'An uploaded app does not start until an admin approves it', 'Deploy an app: Upload and check'],
+      ['p2-version', 'A new version leaves the old one running until the new one is approved', 'Upload an app that is already running'],
+      ['p2-sentiment', 'The sentiment app from Phase 1 redeploys through the pipeline and behaves the same', 'After Phase 1, upload sentiment.tar, approve it and run it'],
+      ['p2-roles', 'A plain user cannot upload or approve; a second admin, added by an existing admin, can', 'Open Deploy an app as customer_a; as admin, make another account an admin'],
+      ['p2-refused', 'An unapproved or changed image, and a changed locked file, are refused', 'Security: Change a locked file, and Start an unapproved image'],
+      ['p2-internet', 'Apps cannot reach the internet', 'Security: App tries the internet'],
+      ['p2-reboot', 'After a VM reboot, every app comes back on its own', 'After a pipeline deploy: Apps and users, Simulate a VM reboot']
+    ] },
+    { group: 'The five protective layers for every app', items: [
+      ['l-lockout', 'Wrong passwords from one address get it locked out', 'Security: Brute-force login, or 8 wrong passwords on the login page'],
+      ['l-tamper', 'Touching an app\u2019s locked file blocks the intruder within seconds, while other users keep working', 'Security: Change a locked file'],
+      ['l-shell', 'Opening a shell inside an app\u2019s container raises an alert', 'Security: Open a shell inside a container'],
+      ['l-kill', 'Killing an app\u2019s container brings it back within seconds', 'Security: Kill an app container'],
+      ['l-onlyone', 'A changed locked file keeps only that app down; Gemma and the other apps still answer', 'Security: Change a locked file, then watch Services']
+    ] },
+    { group: 'Login and access for every app', items: [
+      ['a-one', 'A customer\u2019s single login opens Gemma and their own app', 'As a customer, chat with Gemma and run your app'],
+      ['a-perapp', 'A customer cannot see an app approved only for another customer', 'Approve an app for customer_a only, then log in as customer_b'],
+      ['a-block', 'A blocked account loses Gemma and every app together', 'Apps and users: block an account, then try to log in as it']
+    ] }
+  ];
+  var CHECK_LABEL = {};
+  CHECKS.forEach(function (g) { g.items.forEach(function (it) { CHECK_LABEL[it[0]] = it[1]; }); });
+
+  var ATTACKS = [
+    ['simBrute', 'Brute-force login', 'Eight wrong passwords from 203.0.113.50 against the website login.', 'Layer 1'],
+    ['simTamper', 'Change a locked file', 'An intruder on the VM writes to an app\u2019s locked file.', 'Layers 2, 3 and 4'],
+    ['simShell', 'Open a shell inside a container', 'An intruder runs docker exec into a running app.', 'Layers 2 and 3'],
+    ['simUnapproved', 'Start an unapproved image', 'An intruder tries to run an image that is not on the approved list.', 'Layers 3 and 4'],
+    ['simKill', 'Kill an app container', 'An intruder kills a running app.', 'Layer 5'],
+    ['simInternet', 'App tries the internet', 'A running app tries to send data to an outside address.', 'Layer 4']
+  ];
+  var LAYERS = [
+    ['Lockout', '1. Auto-Lockout', 'Locks out addresses that keep failing a login'],
+    ['Tamper log', '2. Tamper Log', 'Records every touch of models, keys, code and app folders'],
+    ['Intruder blocker', '3. Intruder Blocker', 'Blocks the person\u2019s address and session, never the service'],
+    ['Locked model', '4. Locked Model', 'Read-only secrets, no internet, only approved fingerprints start'],
+    ['Watchdog', '5. Self-Healing Watchdog', 'Restarts a killed or stuck app from its approved image']
+  ];
+  var ATTACK = [
+    { title: 'The attacker probes the login', from: '203.0.113.50',
+      tries: 'They fire password after password at the website login.',
+      layer: 'Layer 1 \u2014 Auto-Lockout',
+      caught: 'After 8 wrong tries in 10 minutes, that address is locked out for an hour. No one else is affected.',
+      play: async function () { for (var i = 1; i <= 8; i++) { await sleep(80); logEvent('Lockout', 'Failed website login (' + i + ' of 8)', '203.0.113.50'); render(); } ban('203.0.113.50'); logEvent('Lockout', '8 failed logins in 10 minutes', '203.0.113.50', 'Locked out for 1 hour', 'warn'); tick('l-lockout'); } },
+    { title: 'They get a shell in an app container', from: '203.0.113.77',
+      tries: 'Through another weakness they land on the VM and run docker exec into a running app to snoop.',
+      layer: 'Layers 2 and 3 \u2014 Tamper Log and Intruder Blocker',
+      caught: 'auditd records the shell with the login user and address; the watcher ends the session and blocks the address within seconds.',
+      play: async function () { var a = atkRunning(); logEvent('Tamper log', 'Shell opened inside ' + a.id + ' (docker exec)', 'login user 1003 from 203.0.113.77', 'Recorded', 'warn'); render(); await sleep(480); ban('203.0.113.77'); logEvent('Intruder blocker', 'Blocked 203.0.113.77, ended its session, sent an alert', '203.0.113.77', 'Within 2 seconds', 'warn'); tick('l-shell'); } },
+    { title: 'They try to poison the model', from: '203.0.113.77',
+      tries: 'They edit an app\u2019s locked file, hoping to change what it serves.',
+      layer: 'Layers 2, 3 and 4 \u2014 Tamper Log, Intruder Blocker, Locked Model',
+      caught: 'The change is logged and the address blocked, and the locked file no longer matches its recorded fingerprint, so that one app stops instead of serving tampered data. Gemma and the other apps keep answering.',
+      play: async function () { var a = appById('demo-classifier'); if (!a || a.status !== 'running') a = atkRunning(); logEvent('Tamper log', 'Write to /opt/cg/apps/' + a.id + '/bundle.enc', 'login user 1003 from 203.0.113.77', 'Recorded', 'warn'); render(); await sleep(480); a.status = 'tampered'; logEvent('Locked model', a.id + ' stopped: its locked file no longer matches its SHA-256', 'Integrity check', 'Only this app stops; others keep serving', 'danger'); state.flags.tamperRefused = true; tick('l-tamper'); tick('l-onlyone'); checkRefused(); } },
+    { title: 'They try to run their own image', from: '203.0.113.79',
+      tries: 'They try to start a crypto miner image they brought with them.',
+      layer: 'Layer 4 \u2014 Locked Model',
+      caught: 'The image is not on the approved list, so it never starts. The attempt is logged and the address blocked.',
+      play: async function () { logEvent('Locked model', 'Refused to start evil/miner: not on the approved list', 'login user 1004 from 203.0.113.79', 'Nothing ran', 'warn'); render(); await sleep(380); ban('203.0.113.79'); logEvent('Intruder blocker', 'Blocked 203.0.113.79, sent an alert', '203.0.113.79', '', 'warn'); state.flags.unapprovedRefused = true; checkRefused(); } },
+    { title: 'They try to send data out', from: 'a running app',
+      tries: 'They make a running app connect to an outside address to smuggle data out.',
+      layer: 'Layer 4 \u2014 Locked Model',
+      caught: 'Apps have no internet, so the connection is blocked and logged. Nothing leaves the VM.',
+      play: async function () { var a = atkRunning(); logEvent('Locked model', a.id + ' blocked from reaching 93.184.216.34:443 (CG-EGRESS-DENY)', a.id, 'Nothing left the VM', 'warn'); tick('p2-internet'); render(); await sleep(300); } },
+    { title: 'They try to take the service down', from: '203.0.113.80',
+      tries: 'Out of options, they kill a running app to knock it offline.',
+      layer: 'Layer 5 \u2014 Self-Healing Watchdog',
+      caught: 'systemd restarts the app from its approved image and locked file within seconds, so it does not stay down.',
+      play: async function () { var a = appById('demo-feed'); if (!a || a.status !== 'running') a = atkRunning(); a.status = 'restarting'; logEvent('Watchdog', a.id + ' container killed', 'kill -9 from 203.0.113.80', '', 'warn'); render(); await sleep(1300); if (a.status === 'restarting') a.status = 'running'; logEvent('Watchdog', a.id + ' restarted from its approved image and locked file', 'Watchdog', 'Back in 2 seconds'); tick('l-kill'); } }
+  ];
+
+  /* ------------------------------------------------------------ state */
+  var state;
+  function freshState() {
+    return {
+      portal: null,
+      view: 'login', runApp: null, loginMode: 'login', loginError: '', notice: '',
+      failed: 0, bannedIPs: [],
+      users: [
+        { u: 'aditya', p: 'admin123', role: 'admin', blocked: false, label: 'Developer, website admin', seed: true },
+        { u: 'customer_a', p: 'demo1234', role: 'user', blocked: false, label: 'Customer A', seed: true },
+        { u: 'customer_b', p: 'demo1234', role: 'user', blocked: false, label: 'Customer B', seed: true }
+      ],
+      session: null, chat: [], busy: false, attest: null, result: null,
+      form: { img: 'classifier', sec: 'auto', access: 'all', p1access: 'customer_a' },
+      apps: [{ id: 'gemma', name: 'Gemma 2B chat', builtin: true, status: 'running', served: 0, kind: 'gemma', access: 'all' }],
+      deploy: null,
+      phase1: { step: 0, lines: [], running: false },
+      p1digest: 'sha256:' + hex(32),
+      events: [], checks: {}, flags: {},
+      chain: { hw: 'ok', cert: 'ok', tpm: 'ok' }, booting: false, bootAt: clock(),
+      report: { chip: hex(64), tcb: 'Boot loader 4, TEE 0, SNP 22, microcode 213 (simulated)', meas: hex(48), pcr: '0x' + new Array(65).join('0') },
+      trustChecked: 'At boot'
+    };
+  }
+  state = freshState();
+
+  function logEvent(layer, text, who, action, sev) {
+    state.events.unshift({ t: clock(), layer: layer, text: text, who: who || '', action: action || '', sev: sev || 'info' });
+    if (state.events.length > 120) state.events.length = 120;
+  }
+  logEvent('Platform', 'VM started: SEV-SNP verified, Certifier proof verifies, Gemma loaded into encrypted RAM', 'Boot', 'Boot pre-warm');
+
+  function tick(id) {
+    if (!CHECK_LABEL[id] || state.checks[id]) return;
+    state.checks[id] = clock();
+    toast('Checklist: ' + CHECK_LABEL[id]);
+  }
+  function checkOneLogin() {
+    var s = state.session; if (!s || s.role === 'admin') return;
+    var used = s.used || {};
+    if (used.gemma && Object.keys(used).some(function (k) { return k !== 'gemma'; })) tick('a-one');
+  }
+  function checkRoles() { if (state.flags.userRefused && state.flags.adminAdded) tick('p2-roles'); }
+  function checkRefused() { if (state.flags.tamperRefused && state.flags.unapprovedRefused) { tick('p1-refused'); tick('p2-refused'); } }
+
+  function isAdmin() { return !!(state.session && state.session.role === 'admin'); }
+  function liveApps() { return state.apps.filter(function (a) { return !a.removed; }); }
+  function appById(id) { return state.apps.find(function (a) { return a.id === id && !a.removed; }); }
+  function canUse(a) {
+    var s = state.session; if (!s) return false;
+    if (s.role === 'admin') return false;
+    if (a.access === 'admins') return false;
+    return a.access === 'all' || (Array.isArray(a.access) && a.access.indexOf(s.u) >= 0);
+  }
+  function accessLabel(a) { return a.access === 'admins' ? 'Admins only' : a.access === 'all' ? 'Everyone with an account' : 'Only ' + a.access.join(', '); }
+  function statusPill(a) {
+    if (a.status === 'running') return '<span class="pill ok">Running</span>';
+    if (a.status === 'restarting') return '<span class="pill key">Restarting</span>';
+    if (a.status === 'tampered') return '<span class="pill bad">Stopped: locked file changed</span>';
+    if (a.status === 'booting') return '<span class="pill key">Starting</span>';
+    return '<span class="pill">Stopped</span>';
+  }
+  function ban(ip) { if (state.bannedIPs.indexOf(ip) < 0) state.bannedIPs.push(ip); }
+  function ensureDemoApp(id, name, kind, about) {
+    var a = state.apps.find(function (x) { return x.id === id; });
+    if (a) { a.removed = false; a.status = 'running'; return a; }
+    a = { id: id, name: name, kind: kind, repo: 'cg/' + id, digest: 'sha256:' + hex(32), port: 8080, access: 'admins', status: 'running', via: 'pipeline', approvedBy: 'aditya', about: about || 'Demo app for the walkthrough.', served: Math.floor(Math.random() * 20) };
+    state.apps.push(a); return a;
+  }
+  function atkRunning() { return liveApps().find(function (a) { return !a.builtin && a.status === 'running'; }) || ensureDemoApp('demo-feed', 'Text service (demo)', 'sentiment', 'Demo target.'); }
+  async function attackStep() {
+    var A = state.attack;
+    if (!A || !A.ready || A.playing || A.done || A.step >= ATTACK.length) return;
+    A.playing = true; render();
+    try { await ATTACK[A.step].play(); } catch (e) {}
+    if (!state.session) return;
+    A.step++;
+    if (A.step >= ATTACK.length) { A.done = true; logEvent('Platform', 'Attack over: the attacker is blocked and removed; the service stayed up the whole time', ''); }
+    A.playing = false; render();
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.hidden = true; }, FAST ? 5 : 3400);
+  }
+
+  /* ------------------------------------------------------------ shared pieces */
+  function chainHtml(steps, idx, failedAt, linesByStep) {
+    return '<ol class="chain">' + steps.map(function (st, i) {
+      var cls = failedAt === i ? 'failed' : (i < idx ? 'done' : (i === idx ? 'current' : ''));
+      var lines = linesByStep && linesByStep[i] && linesByStep[i].length
+        ? '<ul class="lines">' + linesByStep[i].map(function (l) { return '<li class="' + (l.charAt(0) === '!' ? 'warn' : '') + '">' + esc(l.charAt(0) === '!' ? l.slice(1) : l) + '</li>'; }).join('') + '</ul>' : '';
+      return '<li class="' + cls + '"><span class="dot" aria-hidden="true"></span><div class="t">' + esc(st[0]) + '</div>' +
+        (st[1] ? '<div class="s">' + esc(st[1]) + '</div>' : '') + lines + '</li>';
+    }).join('') + '</ol>';
+  }
+  function stepsBlock(key) {
+    var a = state.attest;
+    if (!a || a.key !== key) return '';
+    var done = a.idx >= a.steps.length;
+    return '<section class="attest" aria-live="polite"><h2>' + (done ? a.doneTitle : 'Checking the enclave') + '</h2>' + chainHtml(a.steps, a.idx, null) + '</section>';
+  }
+  async function playSteps(key, steps, doneTitle) {
+    state.attest = { key: key, steps: steps, idx: 0, doneTitle: doneTitle || 'Enclave checked for this session' };
+    render();
+    for (var i = 0; i < steps.length; i++) {
+      await sleep(430);
+      if (!state.attest || state.attest.key !== key) return false;
+      state.attest.idx = i + 1;
+      render();
+    }
+    return true;
+  }
+  function appSteps(a) {
+    return [
+      ['AMD SEV-SNP hardware verified', 'Same proof as Gemma'],
+      ['Certifier proof verified', 'Covers everything on the VM'],
+      ['App fingerprint approved', a.repo + '@' + shortHash(a.digest)],
+      ['Key released from the TPM chip', 'Never written to disk'],
+      ['Secret files decrypted into encrypted RAM', '/run/cg-apps/' + a.id + '/'],
+      ['App running in its sealed container', 'Read-only, no internet']
+    ];
+  }
+
+  /* ------------------------------------------------------------ views */
+  var USER_NAV = [['apps', 'Apps'], ['trust', 'Trust Center'], ['checklist', 'Checklist']];
+  var ADMIN_NAV = [['deploy', 'Deploy an app'], ['phase1', 'Phase 1 by hand'], ['manage', 'Apps and users'], ['security', 'Security'], ['attack', 'Insider attack'], ['checklist', 'Checklist']];
+  var ADMIN_VIEWS = { deploy: 1, phase1: 1, manage: 1, security: 1, attack: 1 };
+
+  function loginView() { return state.portal ? loginFormView() : landingView(); }
+  function landingView() {
+    var running = liveApps().filter(function (a) { return a.status === 'running'; });
+    var chips = running.map(function (a) { return '<span class="appchip">' + esc(a.builtin ? 'Gemma 2B' : a.name) + '</span>'; }).join('');
+    var h = '<div class="landing"><p class="strip">Clickable simulation of the planned platform. Nothing here connects to the VM.</p>';
+    if (state.notice) h += '<p class="note">' + esc(state.notice) + '</p>';
+    h += '<div class="vmcard"><div class="ebadge">Enclave verified</div>' +
+      '<h1>Confidential VM</h1>' +
+      '<p class="lede">Gemma and every app run inside one AMD SEV-SNP confidential VM. The CPU encrypts its memory and the keys are released only after the VM proves it is genuine, so nobody, not even the cloud operator, can read what runs inside.</p>' +
+      '<div class="vmbox"><div class="vmbox-top">Running inside the confidential VM · confidential-gemma-vm · 20.55.121.232</div>' +
+        '<div class="vmbox-apps">' + (chips || '<span class="muted small">Starting…</span>') + '</div>' +
+        '<div class="vmbox-foot">Memory encrypted by the CPU · keys sealed in the TPM · each app sealed off from the others</div></div>' +
+      '<h2>Sign in</h2><div class="portals">' +
+      '<button class="portal" type="button" data-act="portal" data-p="user"><strong>Sign in to use Gemma and the apps</strong><span>For customers. Chat with Gemma and open the apps you\u2019re granted.</span></button>' +
+      '<button class="portal" type="button" data-act="portal" data-p="admin"><strong>Admin sign-in</strong><span>Grant access and deploy apps.</span><span class="tag">Reached from inside the VM</span></button>' +
+      '</div></div></div>';
+    return h;
+  }
+  function loginFormView() {
+    var admin = state.portal === 'admin';
+    var banned = state.bannedIPs.indexOf(MY_IP) >= 0;
+    var signup = !admin && state.loginMode === 'signup';
+    var h = '<div class="login"><p class="strip">Simulation of the planned platform. Nothing here connects to the VM.</p>' +
+      '<button class="linkbtn" type="button" data-act="backPortal">← Back</button>' +
+      '<h1 style="margin-top:8px">' + (admin ? 'Admin console sign-in' : 'Sign in') + '</h1>' +
+      '<p class="lede">' + (admin ? 'Admins deploy apps and grant each customer access. In the real system this console is reached only from inside the VM.' : (signup ? 'Create an account. New accounts are always plain users.' : 'Sign in to use Gemma and the apps your account may open.')) + '</p>';
+    if (state.notice) h += '<p class="note">' + esc(state.notice) + '</p>';
+    if (banned) h += '<div class="alert bad"><strong>' + MY_IP + ' is locked out.</strong> 8 failed logins in 10 minutes; the lockout lasts 1 hour.' +
+      '<div class="actions"><button class="btn" type="button" data-act="unban">Lift the lockout (demo only)</button></div></div>';
+    h += '<form class="panel" data-form="' + (signup ? 'signup' : 'login') + '">' +
+      '<label>Username<input type="text" name="u" autocomplete="username" required></label>' +
+      '<label>Password<input type="password" name="p" autocomplete="' + (signup ? 'new-password' : 'current-password') + '" required></label>' +
+      (state.loginError ? '<p class="err" role="alert">' + esc(state.loginError) + '</p>' : '') +
+      '<div class="actions"><button class="btn primary" type="submit"' + (banned && !signup ? ' disabled' : '') + '>' + (signup ? 'Create account' : 'Log in') + '</button>' +
+      (admin ? '' : '<button class="linkbtn" type="button" data-act="toggleSignup">' + (signup ? 'I already have an account' : 'Create an account') + '</button>') + '</div></form>';
+    if (!signup) {
+      var accts = state.users.filter(function (u) { return u.seed && (admin ? u.role === 'admin' : u.role !== 'admin'); });
+      h += '<h2>Demo accounts</h2><ul class="demo-accts">' + accts.map(function (u) {
+        return '<li><button class="linkbtn" type="button" data-act="fill" data-u="' + esc(u.u) + '" data-p="' + esc(u.p) + '">' + esc(u.u) + '</button> <span class="muted">' + esc(u.label) + ', password ' + esc(u.p) + '</span></li>';
+      }).join('') + '</ul>';
+    }
+    return h + '</div>';
+  }
+
+  function navHtml() {
+    var s = state.session, admin = s.role === 'admin';
+    var base = admin ? ADMIN_NAV : USER_NAV;
+    var list = base;
+    var current = (state.view === 'run' || state.view === 'chat') ? 'apps' : state.view;
+    var items = list.map(function (n) {
+      return '<button type="button" class="navi" data-act="go" data-view="' + n[0] + '"' + (current === n[0] ? ' aria-current="page"' : '') + '>' + n[1] + '</button>';
+    }).join('');
+    var mins = Math.max(0, Math.floor((Date.now() - s.started) / 60000));
+    return '<nav class="nav" aria-label="Main"><div class="brand">Confidential VM</div><div class="brand-sub">' + (admin ? 'Admin access' : 'Your apps') + '</div>' + items +
+      '<div class="who"><div><strong>' + esc(s.u) + '</strong> <span class="pill ' + (admin ? 'key' : '') + '">' + (admin ? 'Admin' : 'User') + '</span></div>' +
+      '<div class="muted small">Session ' + esc(s.id) + ', open ' + mins + ' min. It ends after 15 min idle or 8 h.</div>' +
+      '<div class="who-actions"><button type="button" class="linkbtn" data-act="logout">Log out</button><button type="button" class="linkbtn" data-act="expire">Expire session</button></div>' +
+      '<button type="button" class="linkbtn small" data-act="reset">Reset the whole demo</button></div></nav>';
+  }
+
+  function chatView() {
+    var s = state.session;
+    var log = state.chat.length ? state.chat.map(function (m) { return '<div class="msg ' + m.from + '">' + esc(m.text) + '</div>'; }).join('')
+      : '<p class="muted">Ask Gemma anything to start. Try \u201cWhat protects my prompt?\u201d</p>';
+    return '<button class="linkbtn" type="button" data-act="go" data-view="apps">\u2190 Back to apps</button>' +
+      '<h1 style="margin-top:10px">Gemma chat</h1><p class="lede">The first message of each session re-checks the enclave, then Gemma answers from encrypted RAM.</p>' +
+      stepsBlock('gemma') + '<div class="chatlog" id="chatlog">' + log + '</div>' +
+      '<form class="composer" data-form="chat"><label class="sr" for="chatin">Message</label><input id="chatin" name="m" type="text" placeholder="Message Gemma" autocomplete="off"' + (state.busy ? ' disabled' : '') + '>' +
+      '<button class="btn primary" type="submit"' + (state.busy ? ' disabled' : '') + '>Send</button></form>' +
+      (s.attested ? '<p class="muted small">Enclave checked for this session at ' + esc(s.attestedAt) + '.</p>' : '');
+  }
+
+  function appsView() {
+    var s = state.session;
+    var all = liveApps();
+    var list = all.filter(canUse);
+    var hidden = all.filter(function (a) { return !a.builtin && !canUse(a); }).length;
+    var names = list.map(function (a) { return a.name; });
+    var h = '<h1>Apps</h1><p class="lede">' + (names.length ? 'You can use: ' + esc(names.join(', ')) + '. One login opens them; apps never ask for a password.' : 'No apps are assigned to your account yet. An admin grants access when they deploy an app.') + '</p>';
+    if (!list.length) {
+      h += '<div class="empty"><p>No apps yet.</p><p class="muted">' + (s.role === 'admin' ? 'Deploy one by hand on Phase 1 by hand, or upload one on Deploy an app.' : 'An admin approves apps before they appear here.') + '</p></div>';
+    } else {
+      h += '<ul class="applist">' + list.map(function (a) {
+        var about = a.about || (a.builtin ? 'Private AI chat, answered inside the enclave.' : '');
+        var fp = a.builtin ? 'gemma.gguf (encrypted model)' : (a.repo + '@' + shortHash(a.digest));
+        return '<li><div><div class="appname">' + esc(a.name) + (a.builtin ? ' <span class="pill">Built in</span>' : '') + '</div><div class="muted small">' + esc(about) + '</div><div class="mono">' + esc(fp) + '</div></div>' +
+          '<div class="app-side">' + statusPill(a) + (s.role === 'admin' ? ' <span class="pill">' + esc(accessLabel(a)) + '</span>' : '') +
+          '<button class="btn" type="button" data-act="open" data-id="' + esc(a.id) + '">Open</button></div></li>';
+      }).join('') + '</ul>';
+    }
+    if (s.role !== 'admin' && hidden > 0) h += '<p class="muted small">' + hidden + (hidden > 1 ? ' apps are' : ' app is') + ' approved only for other accounts and hidden from yours.</p>';
+    if (s.role !== 'admin') h += '<p class="muted small">Apps are deployed by an admin in the admin console. <button class="linkbtn" type="button" data-act="go" data-view="deploy">See what happens if a non-admin tries</button></p>';
+    return h;
+  }
+
+  function runView() {
+    var a = appById(state.runApp);
+    if (!a) return '<h1>App not found</h1><p class="lede">It may have been removed.</p><button class="btn" type="button" data-act="go" data-view="apps">Back to apps</button>';
+    if (!canUse(a)) return '<h1>Not available</h1><p class="lede">This app is approved for other accounts only.</p>';
+    var input;
+    if (a.kind === 'sentiment') {
+      input = '<label>Text to check<textarea name="text" rows="3" placeholder="The new release is fast and I love it">' + esc(state.form.text || '') + '</textarea></label>';
+    } else if (a.kind === 'classifier') {
+      var ph = state.form.photo;
+      input = '<div><div class="small" style="font-weight:500;margin-bottom:6px">Photo</div><div class="actions">' + SAMPLES.map(function (s) {
+        return '<button class="btn" type="button" data-act="sample" data-k="' + s.k + '">' + s.emoji + ' ' + s.k + '</button>';
+      }).join('') + '</div></div><label>Or upload your own photo<input type="file" accept="image/*" data-file="photo"></label>' +
+        (ph ? '<figure class="preview">' + (ph.url ? '<img src="' + ph.url + '" alt="Selected photo ' + esc(ph.name) + '">' : '') + '<figcaption>' + esc(ph.name) + '</figcaption></figure>' : '');
+    } else {
+      input = '<label>Request to send<textarea name="text" rows="3" placeholder="Any text">' + esc(state.form.text || '') + '</textarea></label>';
+    }
+    var stopped = a.status !== 'running';
+    return '<button class="linkbtn" type="button" data-act="go" data-view="apps">Back to apps</button>' +
+      '<h1 style="margin-top:10px">' + esc(a.name) + '</h1><p class="lede">' + esc(a.about) + '</p>' +
+      '<p class="actions"><span class="mono">' + esc(a.repo + '@' + shortHash(a.digest)) + '</span>' + statusPill(a) + '</p>' +
+      (a.status === 'tampered' ? '<div class="alert bad"><strong>This app is stopped.</strong> Its locked file no longer matches the recorded fingerprint, so it will not run tampered data. An admin can lock it again from clean secrets.</div>' : '') +
+      (a.status === 'restarting' ? '<div class="alert">The watchdog is restarting this app from its approved image. Try again in a moment.</div>' : '') +
+      stepsBlock('app:' + a.id) +
+      '<form class="panel" data-form="run">' + input + '<div class="actions"><button class="btn primary" type="submit"' + (state.busy || stopped ? ' disabled' : '') + '>Run</button>' +
+      (state.session.attestedApps[a.id] ? '<span class="muted small">Enclave already checked for this app in this session.</span>' : '') + '</div></form>' +
+      resultHtml(a);
+  }
+
+  function resultHtml(a) {
+    var r = state.result;
+    if (!r || r.app !== a.id) return '';
+    if (r.kind === 'sentiment') {
+      return '<section class="result"><h2>Result</h2><p class="big">' + esc(r.label) + '</p><p class="muted">Confidence ' + Math.round(r.score * 100) + '%. Worked out inside the enclave from your text.</p></section>';
+    }
+    if (r.kind === 'classifier') {
+      return '<section class="result"><h2>Top labels for ' + esc(r.name) + '</h2><ol class="labels">' + r.labels.map(function (l) {
+        var pct = Math.round(l[1] * 100);
+        return '<li><span>' + esc(l[0]) + '</span><span class="bar" aria-hidden="true"><span style="width:' + pct + '%"></span></span><span class="mono">' + pct + '%</span></li>';
+      }).join('') + '</ol><p class="muted small">The photo was processed in encrypted memory and never saved.</p></section>';
+    }
+    return '<section class="result"><h2>Reply</h2><p class="mono">' + esc(r.text) + '</p></section>';
+  }
+
+  function trustView() {
+    var r = state.report;
+    var rows = [
+      ['Signed by', 'The AMD VCEK key for this chip; ARK, ASK and VCEK chain checked'],
+      ['Chip ID', '<span class="mono">' + esc(shortHash(r.chip)) + '</span>'],
+      ['Reported TCB', esc(r.tcb)],
+      ['Launch measurement', '<span class="mono">' + esc(shortHash(r.meas)) + '</span>'],
+      ['PCR 23', '<span class="mono">' + esc(shortHash(r.pcr)) + '</span>'],
+      ['Last checked', esc(state.trustChecked)]
+    ];
+    var appsRows = liveApps().map(function (a) {
+      if (!a.builtin && !canUse(a)) return '<tr><td class="muted">App for another account</td><td class="mono">' + esc(shortHash(a.digest)) + '</td><td>Pipeline or by hand</td><td>An admin</td><td>Other accounts</td><td>' + statusPill(a) + '</td></tr>';
+      if (a.builtin) return '<tr><td>Gemma 2B</td><td class="mono">gemma.gguf (encrypted model)</td><td>At setup</td><td>Developer</td><td>' + accessLabel(a) + '</td><td>' + statusPill(a) + '</td></tr>';
+      return '<tr><td>' + esc(a.name) + '</td><td class="mono">' + esc(a.repo + '@' + shortHash(a.digest)) + '</td><td>' + esc(a.via === 'manual' ? 'By hand (Phase 1)' : 'Pipeline') + '</td><td>' + esc(a.approvedBy) + '</td><td>' + esc(accessLabel(a)) + '</td><td>' + statusPill(a) + '</td></tr>';
+    }).join('');
+    return '<h1>Trust Center</h1><p class="lede">What anyone can check for themselves: the AMD-signed report, and the exact fingerprint of every app that runs. Apps approved for other accounts show their fingerprint but not their name.</p>' +
+      '<h2>AMD SEV-SNP report</h2><dl class="kv">' + rows.map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + x[1] + '</dd>'; }).join('') + '</dl>' +
+      '<div class="actions"><button class="btn" type="button" data-act="verify"' + (state.busy ? ' disabled' : '') + '>Verify again with a fresh nonce</button></div>' +
+      '<div style="height:16px"></div>' + stepsBlock('trust') +
+      '<h2>What runs on the VM</h2><div class="tblwrap"><table class="tbl"><thead><tr><th>App</th><th>Fingerprint</th><th>Deployed</th><th>Approved by</th><th>Who may use it</th><th>Status</th></tr></thead><tbody>' + appsRows + '</tbody></table></div>';
+  }
+
+  function deployView() {
+    if (!isAdmin()) {
+      return '<button class="linkbtn" type="button" data-act="go" data-view="apps">Back to apps</button><h1 style="margin-top:10px">Deploy an app</h1><div class="alert bad"><strong>Only admins can upload and approve apps.</strong> Your account, ' + esc(state.session.u) + ', is a plain user. The backend refused this page and logged the attempt.</div>';
+    }
+    var d = state.deploy;
+    var h = '<h1>Deploy an app</h1><p class="lede">Upload an image and its secrets zip. The pipeline works out every setting from the image, and nothing runs until an admin approves it.</p>';
+    if (!d) return h + deployForm();
+    h += '<div class="two"><div>' + chainHtml(STAGES.map(function (s) { return [s, '']; }), d.idx, d.failedAt, d.lines) + '</div><div>';
+    if (d.failedAt != null) {
+      h += '<div class="alert bad"><strong>Refused before anything ran.</strong> ' + esc(d.failReason) + '</div><button class="btn" type="button" data-act="newDeploy">Start a new upload</button>';
+    } else if (d.review) {
+      h += reviewPanel(d);
+    } else if (d.done) {
+      var grantApp = appById(d.def.name);
+      h += '<div class="alert ok"><strong>' + esc(d.def.title) + ' is running.</strong> All six steps passed. Granted to ' + esc(grantApp ? accessLabel(grantApp) : 'the accounts you chose') + '. It appears under Apps for them on the main site, and the Trust Center lists its fingerprint.</div>' +
+        '<div class="actions"><button class="btn" type="button" data-act="newDeploy">Deploy another app</button><button class="btn" type="button" data-act="go" data-view="manage">Open Apps and users</button></div>';
+    } else {
+      h += '<p class="muted">Working through the stages\u2026</p>';
+    }
+    return h + '</div></div>';
+  }
+
+  function deployForm() {
+    var f = state.form;
+    var imgOpts = [
+      ['classifier', 'image-classifier.tar', 'The test app for the pipeline. MobileNet photo labels.'],
+      ['sentiment', 'sentiment.tar', 'The Phase 1 app, this time through the pipeline.'],
+      ['arm', 'arm-only-tool.tar', 'Built only for ARM chips. Shows a refusal.'],
+      ['noport', 'no-port-service.tar', 'Does not declare its port. Shows the one question the pipeline may ask.'],
+      ['own', 'Your own file', 'Pick any file; it is treated as a generic web app.']
+    ];
+    var secOpts = [
+      ['auto', 'Matching secrets zip', 'The zip that belongs to the chosen image'],
+      ['none', 'No secret files', 'For apps with nothing to lock']
+    ];
+    return '<div class="panel"><fieldset><legend>Docker image</legend>' + imgOpts.map(function (o) {
+      return '<label class="choice"><input type="radio" name="img" value="' + o[0] + '" data-model="img" data-rerender="1"' + (f.img === o[0] ? ' checked' : '') + '><span><span class="mono">' + esc(o[1]) + '</span><br><span class="muted">' + esc(o[2]) + '</span></span></label>';
+    }).join('') + (f.img === 'own' ? '<label>Image file<input type="file" data-file="ownImage"></label>' + (f.ownImage ? '<p class="small muted">Chosen: ' + esc(f.ownImage) + '</p>' : '') : '') +
+      '</fieldset><fieldset><legend>Secret files</legend>' + secOpts.map(function (o) {
+        return '<label class="choice"><input type="radio" name="sec" value="' + o[0] + '" data-model="sec"' + (f.sec === o[0] ? ' checked' : '') + '><span>' + esc(o[1]) + '<br><span class="muted">' + esc(o[2]) + '</span></span></label>';
+      }).join('') + '</fieldset><div class="actions"><button class="btn primary" type="button" data-act="upload">Upload and check</button></div></div>';
+  }
+
+  function reviewPanel(d) {
+    var others = state.users.filter(function (u) { return u.role !== 'admin'; });
+    var f = state.form;
+    return '<div class="panel"><h2 style="margin:0">Review before approving</h2>' +
+      '<dl class="kv" style="grid-template-columns:130px minmax(0,1fr);margin:0">' +
+      '<dt>App</dt><dd>' + esc(d.def.title) + '</dd>' +
+      '<dt>Fingerprint</dt><dd class="mono">' + esc(d.def.repo + '@' + shortHash(d.digest)) + '</dd>' +
+      '<dt>Port</dt><dd>' + (d.def.port ? d.def.port : 'Not declared') + '</dd>' +
+      '<dt>Scan</dt><dd>' + esc(trivyText(d.def.trivy)) + '</dd>' +
+      '<dt>Secret files</dt><dd>' + (d.sec.files.length ? esc(d.sec.files.join(', ')) : 'None') + '</dd></dl>' +
+      (d.newVersionOf ? '<p class="note" style="margin:0">A version of this app is already running. It keeps serving until you approve this one.</p>' : '') +
+      (d.def.port ? '' : '<label>Which port does the app listen on?<input type="number" min="1" max="65535" placeholder="8080" data-model="port" value="' + esc(f.port || '') + '"></label>') +
+      '<fieldset><legend>Who may use this app?</legend>' +
+      '<label class="choice"><input type="radio" name="access" value="all" data-model="access" data-rerender="1"' + (f.access !== 'some' ? ' checked' : '') + '><span>Everyone with an account<br><span class="muted">Right for demo apps</span></span></label>' +
+      '<label class="choice"><input type="radio" name="access" value="some" data-model="access" data-rerender="1"' + (f.access === 'some' ? ' checked' : '') + '><span>Only the accounts I pick<br><span class="muted">Right for a customer\u2019s app</span></span></label>' +
+      (f.access === 'some' ? others.map(function (u) {
+        return '<label class="choice" style="margin-left:26px"><input type="checkbox" data-model="acc_' + esc(u.u) + '"' + (f['acc_' + u.u] ? ' checked' : '') + '><span>' + esc(u.u) + ' <span class="muted">' + esc(u.label) + '</span></span></label>';
+      }).join('') : '') + '</fieldset>' +
+      '<div class="actions"><button class="btn primary" type="button" data-act="approve">Approve and start</button><button class="btn" type="button" data-act="discard">Discard</button></div></div>';
+  }
+  function trivyText(t) { return 'Trivy found ' + t[0] + ' critical, ' + t[1] + ' high, ' + t[2] + ' medium and ' + t[3] + ' low issues'; }
+
+  var P1 = [
+    { t: 'Install Docker with its safety settings', lines: function () { return ['$ sudo apt-get install -y docker-ce docker-ce-cli containerd.io', 'Docker Engine installed', '$ sudo cat /etc/docker/daemon.json', '{ "userns-remap": "default", "no-new-privileges": true, "icc": false, "live-restore": true }']; } },
+    { t: 'Create the private app network and the approved list', lines: function () { return ['$ sudo docker network create --opt com.docker.network.bridge.name=br-cg-apps cg-apps', '$ sudo iptables -I DOCKER-USER -i br-cg-apps -m conntrack --ctstate NEW -j DROP', '$ sudo touch /etc/cg/allowed-images.txt', 'Apps on cg-apps cannot open any outgoing connection']; } },
+    { t: 'Load the sentiment image and record its fingerprint', lines: function () { return ['$ sudo docker load -i sentiment.tar', 'Loaded image: cg/sentiment:1.0', "$ sudo docker inspect --format '{{index .RepoDigests 0}}' cg/sentiment:1.0", 'cg/sentiment@' + state.p1digest]; } },
+    { t: 'Copy the model weights into RAM, never onto the disk', lines: function () { return ['$ scp -r ./sentiment-secrets azureuser@20.55.121.232:/dev/shm/', 'model.safetensors   255 MB   -> /dev/shm/sentiment-secrets (RAM)']; } },
+    { t: 'Fill in the settings file', lines: function () { return ['$ sudo nano /etc/cg/apps/sentiment.json', '{ "name": "sentiment", "image": "cg/sentiment@' + shortHash(state.p1digest) + '", "secret_dir": "/dev/shm/sentiment-secrets", "mount_at": "/secure", "uid": 10001, "port": 9001, "container_port": 8080, "memory": "2g", "cpus": "1.5" }']; } },
+    { t: 'Lock: new key, encrypt, seal in the TPM, approve', lines: function () { return ['$ sudo cg-app-onboard /etc/cg/apps/sentiment.json', 'Onboarded sentiment: /opt/cg/apps/sentiment/bundle.enc and a key sealed in the TPM.', '$ rm -rf /dev/shm/sentiment-secrets', '$ sudo grep -c safetensors /opt/cg/apps/sentiment/bundle.enc', '0      (no readable weights on disk)']; }, after: function () { tick('p1-locked'); } },
+    { t: 'Start it now and at every boot', lines: function () { return ['$ sudo systemctl enable --now cg-app@sentiment', 'TPM released the key; weights decrypted into /run/cg-apps/sentiment (RAM)', 'Started sentiment on 127.0.0.1:9001 with its secrets in RAM at /secure.']; }, after: function () { addManualSentiment(); } },
+    { t: 'Connect it to the website and the Trust Center', lines: function () { return ['Backend route /apps/sentiment added behind login', 'Trust Center lists cg/sentiment@' + shortHash(state.p1digest)]; } },
+    { t: 'Write down every value set by hand', lines: function () { return ['Fingerprint, secret folder, mount folder (/secure), user 10001, port 9001 to 8080, memory 2g, CPU 1.5, route, Trust Center entry', 'These are exactly the values the Phase 2 pipeline works out by itself.']; }, after: function () { tick('p1-written'); } }
+  ];
+
+  function phase1View() {
+    var p = state.phase1;
+    var steps = P1.map(function (s) { return [s.t, '']; });
+    var term = p.lines.length ? p.lines.map(function (l) { return '<div class="' + l.cls + '">' + esc(l.text) + '</div>'; }).join('')
+      : '<div class="dim"># azureuser@confidential-gemma-vm, the same way Gemma was set up</div>';
+    var finished = p.step >= P1.length;
+    var accSel = finished ? '' : '<div class="panel" style="max-width:520px;margin-bottom:14px"><label>Who may use the sentiment app?<select data-model="p1access">' +
+      '<option value="customer_a"' + (state.form.p1access === 'customer_a' ? ' selected' : '') + '>Only customer_a</option>' +
+      '<option value="customer_b"' + (state.form.p1access === 'customer_b' ? ' selected' : '') + '>Only customer_b</option>' +
+      '<option value="all"' + (state.form.p1access === 'all' ? ' selected' : '') + '>Everyone with an account</option>' +
+      '</select></label><p class="muted small" style="margin:0">Set this before running. You can change it later in Apps and users.</p></div>';
+    return '<h1>Phase 1 by hand</h1><p class="lede">The sentiment app deployed the way Gemma was set up: log in to the VM and run each step yourself. Each step plays back what the terminal would show.</p>' +
+      accSel + '<div class="two"><div>' + chainHtml(steps, p.step, null) + '<div class="actions">' +
+      '<button class="btn primary" type="button" data-act="p1next"' + (p.running || finished ? ' disabled' : '') + '>Run the next step</button>' +
+      '<button class="btn" type="button" data-act="p1all"' + (p.running || finished ? ' disabled' : '') + '>Run all remaining steps</button></div>' +
+      (finished ? '<p class="note" style="margin-top:14px">Phase 1 is complete. The sentiment app is granted to ' + esc(appById('sentiment') ? accessLabel(appById('sentiment')) : (state.form.p1access === 'all' ? 'Everyone with an account' : 'Only ' + state.form.p1access)) + ' and now appears for them on the main site; log in as that customer to try it.</p>' : '') + '</div>' +
+      '<div class="term" id="term" role="log" aria-label="Terminal playback">' + term + '</div></div>';
+  }
+
+  function manageView() {
+    var me = state.session.u;
+    var gemmaRow = '<tr><td>Gemma 2B chat</td><td class="mono">gemma.gguf (encrypted model)</td><td>' + accessLabel(appById('gemma')) + '</td><td>' + statusPill(appById('gemma')) + '</td><td><span class="muted small">Built in; runs from boot</span></td></tr>';
+    var appRows = gemmaRow + liveApps().filter(function (a) { return !a.builtin; }).map(function (a) {
+      return '<tr><td>' + esc(a.name) + '</td><td class="mono">' + esc(a.repo + '@' + shortHash(a.digest)) + '</td><td>' + esc(accessLabel(a)) + '</td><td>' + statusPill(a) + '</td><td><div class="actions">' +
+        (a.status === 'tampered' ? '<button class="btn" type="button" data-act="relock" data-id="' + esc(a.id) + '">Lock again from clean secrets</button>' : '') +
+        '<button class="btn danger" type="button" data-act="remove" data-id="' + esc(a.id) + '">Remove</button></div></td></tr>';
+    }).join('');
+    var userRows = state.users.map(function (u) {
+      var self = u.u === me;
+      return '<tr><td>' + esc(u.u) + '</td><td>' + (u.role === 'admin' ? '<span class="pill key">Admin</span>' : '<span class="pill">User</span>') + '</td><td>' + (u.blocked ? '<span class="pill bad">Blocked</span>' : 'Active') + '</td><td><div class="actions">' +
+        (u.role !== 'admin' && !u.blocked ? '<button class="btn" type="button" data-act="makeAdmin" data-u="' + esc(u.u) + '">Make admin</button>' : '') +
+        (!self ? '<button class="btn' + (u.blocked ? '' : ' danger') + '" type="button" data-act="toggleBlock" data-u="' + esc(u.u) + '">' + (u.blocked ? 'Unblock' : 'Block') + '</button>' : '<span class="muted small">This is you</span>') +
+        '</div></td></tr>';
+    }).join('');
+    var customers = state.users.filter(function (u) { return u.role !== 'admin'; });
+    var whoRows = customers.map(function (u) {
+      var apps = liveApps().filter(function (a) { return a.access === 'all' || (Array.isArray(a.access) && a.access.indexOf(u.u) >= 0); }).map(function (a) { return a.builtin ? 'Gemma 2B' : a.name; });
+      return '<tr><td>' + esc(u.u) + '</td><td>' + (apps.length ? esc(apps.join(', ')) : '<span class="muted">nothing yet</span>') + '</td></tr>';
+    }).join('');
+    var whoBlock = '<h2>Who can use what</h2><p class="muted small">Each customer sees only these apps. Customer A cannot open customer B\u2019s app, and the other way round.</p><div class="tblwrap"><table class="tbl"><thead><tr><th>Customer</th><th>Apps they can use</th></tr></thead><tbody>' + whoRows + '</tbody></table></div>';
+    return '<h1>Apps and users</h1><p class="lede">Gemma is built in and runs from boot. Deploy more apps, grant access, lock a tampered app again, add admins and block accounts. Every change is logged with who and when.</p>' +
+      '<h2>Apps</h2>' + (appRows ? '<div class="tblwrap"><table class="tbl"><thead><tr><th>App</th><th>Fingerprint</th><th>Who may use it</th><th>Status</th><th></th></tr></thead><tbody>' + appRows + '</tbody></table></div>' : '<p class="muted">No apps deployed yet.</p>') +
+      whoBlock +
+      '<h2>Accounts</h2><div class="tblwrap"><table class="tbl"><thead><tr><th>Account</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>' + userRows + '</tbody></table></div>' +
+      '<p class="muted small">Sign-up always creates plain users. Only an existing admin can make another account an admin.</p>' +
+      '<h2>VM</h2><p class="muted" style="max-width:66ch">A reboot runs the full secure startup again: hardware check, Certifier proof, key release, Gemma, then every approved app. Sessions live in memory, so everyone logs in again.</p>' +
+      '<button class="btn" type="button" data-act="reboot"' + (state.busy ? ' disabled' : '') + '>Simulate a VM reboot</button>';
+  }
+
+  function securityView() {
+    var counts = {};
+    state.events.forEach(function (e) { counts[e.layer] = (counts[e.layer] || 0) + 1; });
+    var layers = LAYERS.map(function (l) {
+      return '<tr><td>' + esc(l[1]) + '</td><td>' + esc(l[2]) + '</td><td><span class="pill ok">Active</span></td><td>' + (counts[l[0]] || 0) + '</td></tr>';
+    }).join('');
+    var attacks = ATTACKS.map(function (a) {
+      return '<li><div><div style="font-weight:600">' + esc(a[1]) + '</div><div class="muted small">' + esc(a[2]) + ' ' + esc(a[3]) + '.</div></div><button class="btn" type="button" data-act="' + a[0] + '"' + (state.busy ? ' disabled' : '') + '>Run</button></li>';
+    }).join('');
+    var log = state.events.slice(0, 40).map(function (e) {
+      return '<tr><td class="mono">' + esc(e.t) + '</td><td>' + esc(e.layer) + '</td><td>' + esc(e.text) + '</td><td>' + esc(e.who) + '</td><td>' + esc(e.action) + '</td></tr>';
+    }).join('');
+    return '<h1>Security</h1><p class="lede">Try a break-in and watch the layers react. The Services panel keeps counting requests the whole time: the attacker is blocked, never the service. Apps are also sealed off from each other: no app can call, read or see another, so a break-in to one never spreads.</p>' +
+      '<h2>The five layers</h2><div class="tblwrap"><table class="tbl"><thead><tr><th>Layer</th><th>What it guards</th><th>Status</th><th>Events</th></tr></thead><tbody>' + layers + '</tbody></table></div>' +
+      '<h2>Attack simulator</h2><ul class="attacks">' + attacks + '</ul>' +
+      (state.bannedIPs.length ? '<p class="muted small" style="margin-top:12px">Blocked addresses: ' + esc(state.bannedIPs.join(', ')) + '</p>' : '') +
+      '<h2>Tamper log</h2><div class="tblwrap"><table class="tbl"><thead><tr><th>Time</th><th>Layer</th><th>What happened</th><th>Who and from where</th><th>Action</th></tr></thead><tbody>' + log + '</tbody></table></div>';
+  }
+
+  function attackView() {
+    if (!isAdmin()) return '<h1>Insider attack</h1><div class="alert bad"><strong>Admins only.</strong></div>';
+    var A = state.attack;
+    var intro = '<h1>Insider attack walkthrough</h1><p class="lede">Confidential computing keeps Azure and the host out of the VM. This is the other case: someone who gets a shell <em>inside</em> the VM. Watch the five layers block them step by step, while Gemma and the healthy apps keep serving. Apps are sealed off from each other, so a break-in to one never reaches another.</p>';
+    if (!A || !A.ready) {
+      return intro + '<div class="panel" style="max-width:640px"><p style="margin:0">The walkthrough needs a couple of apps to attack. Preparing the scenario starts two demo apps, an image classifier and a text service, so the attack has a target. Your other apps are left alone.</p><div class="actions"><button class="btn primary" type="button" data-act="attackPrepare">Prepare the scenario</button></div></div>';
+    }
+    var step = A.step, done = A.done, playing = A.playing;
+    var served = liveApps().reduce(function (t, a) { return t + (a.status === 'running' ? a.served : 0); }, 0);
+    var atkState = done ? 'Blocked and removed' : (step === 0 && !playing ? 'Outside, probing' : 'Being blocked, step by step');
+    var statusrow = '<div class="statusrow"><div class="schip ' + (done ? 'bad' : 'wait') + '"><div class="lab">Attacker</div><div class="val">' + atkState + '</div></div>' +
+      '<div class="schip ok"><div class="lab">Service</div><div class="val">Serving all users</div></div>' +
+      '<div class="schip ok"><div class="lab">Requests served</div><div class="val">' + served + '</div></div></div>';
+    var counts = {}; state.events.forEach(function (e) { counts[e.layer] = (counts[e.layer] || 0) + 1; });
+    var fired = '<div class="fired">' + LAYERS.map(function (l) { return '<span class="lp' + ((counts[l[0]] || 0) ? ' on' : '') + '">' + esc(l[1]) + '</span>'; }).join('') + '</div>';
+    var listHtml = '<ol class="chain">' + ATTACK.map(function (sp, i) {
+      var cls = done || i < step ? 'done' : (i === step && playing ? 'current' : '');
+      var caught = (done || i < step) ? '<div class="caught">Caught: ' + esc(sp.caught) + '</div>' : '';
+      return '<li class="' + cls + '"><span class="dot" aria-hidden="true"></span><div class="t">' + esc(sp.title) + '</div><div class="s">From ' + esc(sp.from) + '. ' + esc(sp.tries) + '</div><div class="s layer-tag">' + esc(sp.layer) + '</div>' + caught + '</li>';
+    }).join('') + '</ol>';
+    var controls = done ? '' : '<div class="actions"><button class="btn primary" type="button" data-act="attackNext"' + (playing ? ' disabled' : '') + '>Next step</button><button class="btn" type="button" data-act="attackPlay"' + (playing ? ' disabled' : '') + '>Play the whole attack</button><button class="btn" type="button" data-act="attackReset"' + (playing ? ' disabled' : '') + '>Reset the scenario</button></div>';
+    var summary = '';
+    if (done) {
+      summary = '<div class="alert ok"><strong>The attacker is blocked and removed, and every layer did its job.</strong> The service stayed up the whole time: Gemma and the healthy apps never stopped answering. Only the one app whose locked file was changed was stopped, so it could not serve tampered data.</div>' +
+        '<p class="muted" style="max-width:66ch">Honest limit: these layers make a break-in hard, noisy and short. They cannot make someone with full admin rights on the VM completely harmless; a kernel exploit, or anything that happens before detection, can still reach what is in memory at that moment.</p>' +
+        '<div class="actions"><button class="btn" type="button" data-act="attackRestore">Restore the stopped app</button><button class="btn" type="button" data-act="go" data-view="manage">Open Apps and users</button><button class="btn" type="button" data-act="attackReset">Run it again</button></div>';
+    }
+    var feed = state.events.slice(0, 9).map(function (e) { return '<div class="ev ' + e.sev + '"><div class="small"><strong>' + esc(e.layer) + '</strong> <span class="muted">' + esc(e.t) + '</span> \u2014 ' + esc(e.text) + '</div>' + (e.action ? '<div class="small muted">' + esc(e.action) + '</div>' : '') + '</div>'; }).join('');
+    return intro + statusrow + fired + '<div class="two" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)"><div>' + listHtml + controls + summary + '</div><div><h2 style="margin-top:0">Incident feed</h2>' + (feed || '<p class="muted">Nothing yet.</p>') + '</div></div>';
+  }
+  function checklistView() {
+    var total = 0, done = 0;
+    var groups = CHECKS.map(function (g) {
+      return '<h2>' + esc(g.group) + '</h2><ul class="checks">' + g.items.map(function (it) {
+        total++; var on = !!state.checks[it[0]]; if (on) done++;
+        return '<li class="' + (on ? 'on' : '') + '"><span class="box" aria-hidden="true"></span><div><div>' + esc(it[1]) + '</div><div class="muted small">' +
+          (on ? 'Done at ' + esc(state.checks[it[0]]) : 'Try it: ' + esc(it[2])) + '</div></div></li>';
+      }).join('') + '</ul>';
+    }).join('');
+    return '<h1>Checklist</h1><p class="lede">The tests from the report. Each one ticks itself when you try it in this prototype.</p><p class="progress">' + done + ' of ' + total + ' done</p>' + groups;
+  }
+
+  function spineHtml() {
+    var c = state.chain;
+    var ok = !state.booting && c.hw === 'ok' && c.cert === 'ok' && c.tpm === 'ok';
+    var items = [['hw', 'AMD SEV-SNP hardware', 'Memory encrypted by the CPU'], ['cert', 'Certifier proof', 'Self-hosted, no vendor in the path'], ['tpm', 'TPM key service', 'Releases each key at boot']];
+    var chain = '<ol class="chain spine-chain">' + items.map(function (it) {
+      var st = c[it[0]];
+      return '<li class="' + (st === 'ok' ? 'done' : st === 'check' ? 'current' : '') + '"><span class="dot" aria-hidden="true"></span><div class="t">' + it[1] + '</div><div class="s">' + it[2] + '</div></li>';
+    }).join('') + '</ol>';
+    var svcs = liveApps().filter(function (a) { return a.builtin || canUse(a); }).map(function (a) {
+      var cls = a.status === 'running' ? 'ok' : (a.status === 'tampered' ? 'bad' : 'key');
+      var meta = a.status === 'running' ? a.served + ' served' : a.status === 'tampered' ? 'Down: locked file changed' : a.status === 'restarting' ? 'Restarting' : 'Starting';
+      return '<li><span class="sdot ' + cls + '"></span><span>' + esc(a.builtin ? 'Gemma 2B' : a.name) + '</span><span class="svc-meta">' + esc(meta) + '</span></li>';
+    }).join('');
+    var evs = state.events.slice(0, 5).map(function (e) {
+      return '<div class="ev ' + e.sev + '"><div class="small"><strong>' + esc(e.layer) + '</strong> <span class="muted">' + esc(e.t) + '</span></div><div class="small">' + esc(e.text) + '</div></div>';
+    }).join('');
+    return '<div class="muted small">Enclave</div><div class="spine-state ' + (ok ? 'ok' : 'wait') + '">' + (ok ? 'Verified' : 'Starting') + '</div>' +
+      '<div class="muted small">' + (ok ? 'Since ' + esc(state.bootAt) + ', AMD-signed' : 'Running the secure startup') + '</div>' + chain +
+      '<h3 class="spine-h">Services</h3><ul class="svcs">' + svcs + '</ul><p class="muted small">Other users keep sending requests the whole time.</p>' +
+      (isAdmin() ? '<h3 class="spine-h">Latest events</h3>' + (evs || '<p class="muted small">Nothing yet.</p>') : '<p class="muted small">Security events are shown to admins.</p>');
+  }
+
+  /* ------------------------------------------------------------ render */
+  function viewHtml() {
+    var v = state.view;
+    var adminOnly = { phase1: 1, manage: 1, security: 1, attack: 1 };
+    if (adminOnly[v] && !isAdmin()) v = 'apps';
+    if (isAdmin() && !ADMIN_VIEWS[v] && v !== 'checklist') v = 'deploy';
+    if (!isAdmin() && v === 'chat' && !canUse(appById('gemma'))) v = 'apps';
+    switch (v) {
+      case 'apps': return appsView();
+      case 'run': return runView();
+      case 'trust': return trustView();
+      case 'deploy': return deployView();
+      case 'phase1': return phase1View();
+      case 'manage': return manageView();
+      case 'security': return securityView();
+      case 'attack': return attackView();
+      case 'checklist': return checklistView();
+      default: return chatView();
+    }
+  }
+  function render() {
+    var root = document.getElementById('root');
+    if (!state.session) { root.innerHTML = loginView(); return; }
+    var adminConsole = state.session.role === 'admin';
+    var strip = adminConsole ? 'Admin console, reached only from inside the VM or an admin\u2019s IP, never the public site. Admins deploy apps and grant each customer access; they do not use Gemma or the apps. Here it runs in this page for the demo.' : 'Simulation of the planned platform. Every step plays back in this page; nothing connects to the VM.';
+    root.innerHTML = '<div class="shell">' + navHtml() + '<main class="main" id="main"><p class="strip">' + esc(strip) + '</p><div class="main-inner">' +
+      viewHtml() + '</div></main><aside class="spine" id="spine" aria-label="Enclave status">' + spineHtml() + '</aside></div>';
+    var log = document.getElementById('chatlog'); if (log) log.scrollTop = log.scrollHeight;
+    var term = document.getElementById('term'); if (term) term.scrollTop = term.scrollHeight;
+  }
+  function renderSpine() { var s = document.getElementById('spine'); if (s) s.innerHTML = spineHtml(); }
+  function focusMainHeading() { var h = document.querySelector('.main h1'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
+
+  /* ------------------------------------------------------------ results */
+  function sentimentOf(text) {
+    var words = text.toLowerCase().match(/[a-z']+/g) || [];
+    var s = 0;
+    words.forEach(function (w) { if (POS.indexOf(w) >= 0) s++; if (NEG.indexOf(w) >= 0) s--; });
+    if (s > 0) return { label: 'Positive', score: Math.min(0.99, 0.8 + 0.05 * s) };
+    if (s < 0) return { label: 'Negative', score: Math.min(0.99, 0.8 + 0.05 * -s) };
+    return { label: 'Neutral', score: 0.56 };
+  }
+  function classify(name) {
+    var n = name.toLowerCase(), set = null;
+    Object.keys(LABELS).forEach(function (k) { if (!set && n.indexOf(k) >= 0) set = LABELS[k]; });
+    if (!set) {
+      var h = 0; for (var i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) >>> 0;
+      set = [0, 3, 7].map(function (o) { return GENERIC_LABELS[(h + o) % GENERIC_LABELS.length]; });
+    }
+    var c1 = 0.74 + Math.random() * 0.2, c2 = (1 - c1) * 0.55, c3 = (1 - c1 - c2) * 0.5;
+    return [[set[0], c1], [set[1], c2], [set[2], c3]];
+  }
+  function gemmaReply(t) {
+    var s = t.toLowerCase();
+    if (/protect|private|safe|secure|confidential/.test(s)) return 'Inside the VM, your prompt is only ever readable in memory that the AMD chip encrypts, so the host and Azure cannot see it. The model key leaves the TPM only after the enclave proves it is genuine. In this demo the link from your browser is plain HTTP, so use test prompts. (Simulated answer.)';
+    if (/^(hi|hello|hey)\b/.test(s)) return 'Hi! I am Gemma 2B, running inside the confidential VM. (Simulated answer.)';
+    return 'In the real system, Gemma 2B answers this from encrypted RAM. This prototype only plays back the flow around the answer. (Simulated answer.)';
+  }
+
+  /* ------------------------------------------------------------ flows */
+  function addManualSentiment() {
+    var acc = state.form.p1access === 'all' ? 'all' : [state.form.p1access || 'customer_a'];
+    var app = { id: 'sentiment', name: 'Sentiment analysis', kind: 'sentiment', repo: 'cg/sentiment', digest: state.p1digest, port: 9001, access: acc, status: 'running', via: 'manual', approvedBy: state.session.u + ', by hand', about: 'Text in, positive or negative out.', served: 0 };
+    var i = state.apps.findIndex(function (a) { return a.id === app.id && !a.removed; });
+    if (i >= 0) state.apps[i] = app; else state.apps.push(app);
+    logEvent('Platform', 'sentiment deployed by hand (Phase 1), locked the same way as Gemma', state.session.u);
+  }
+
+  async function p1Step() {
+    var p = state.phase1;
+    if (p.running || p.step >= P1.length) return;
+    p.running = true;
+    var st = P1[p.step];
+    p.lines.push({ cls: 'dim', text: '# ' + (p.step + 1) + '. ' + st.t });
+    render();
+    var lines = st.lines();
+    for (var i = 0; i < lines.length; i++) {
+      await sleep(240);
+      if (!state.session) { p.running = false; return; }
+      p.lines.push({ cls: lines[i].charAt(0) === '$' ? 'cmd' : '', text: lines[i] });
+      render();
+    }
+    if (st.after) st.after();
+    p.step++; p.running = false;
+    render();
+  }
+
+  async function stage(i, lines, hold) {
+    var d = state.deploy;
+    d.idx = i; render();
+    for (var k = 0; k < lines.length; k++) {
+      await sleep(330);
+      if (state.deploy !== d) return false;
+      d.lines[i].push(lines[k]); render();
+    }
+    if (!hold) { d.idx = i + 1; render(); }
+    return true;
+  }
+
+  async function upload() {
+    if (!isAdmin() || state.busy) return;
+    var f = state.form, def;
+    if (f.img === 'own') {
+      if (!f.ownImage) { toast('Choose an image file first.'); return; }
+      var nm = slug(f.ownImage);
+      def = { file: f.ownImage, name: nm, title: nm, kind: 'generic', repo: 'cg/' + nm, arch: 'linux/amd64', port: 8080, user: '10001', size: f.ownSize || 'unknown size', health: 'waiting until its port answers', trivy: [0, 0, 1, 2], about: 'Your own image, with simulated checks.', secrets: 'none' };
+    } else {
+      def = Object.assign({}, IMAGES[f.img] || IMAGES.classifier);
+    }
+    var sec = SECRETS[f.sec === 'none' ? 'none' : def.secrets];
+    var d = state.deploy = { def: def, sec: sec, lines: [[], [], [], [], [], []], idx: 0, failedAt: null, review: false, done: false, digest: 'sha256:' + hex(32), newVersionOf: null };
+    f.port = ''; f.access = 'all';
+    state.users.forEach(function (u) { delete f['acc_' + u.u]; });
+    state.busy = true;
+    if (!await stage(0, ['Image ' + def.file + ' received (' + def.size + ')', sec.files.length ? sec.file + ' received straight into RAM, never written to disk' : 'No secret files uploaded'])) return;
+    if (!await stage(1, ['Fingerprint ' + def.repo + '@' + shortHash(d.digest), 'Server type ' + def.arch, def.port ? 'Port ' + def.port + ', read from the image (EXPOSE)' : '!No port declared in the image', 'Runs as user ' + def.user + (def.user === '0' ? '; root inside the container is not root on the VM' : ''), 'Health check: ' + def.health], true)) return;
+    if (def.arch !== 'linux/amd64') {
+      d.failedAt = 1;
+      d.failReason = 'This image is built only for ARM chips, and the VM runs x86-64. Rebuild it with --platform linux/amd64 and upload it again.';
+      d.lines[1].push('!Refused: built only for ARM');
+      state.busy = false;
+      logEvent('Platform', 'Refused ' + def.name + ': built only for ARM', state.session.u, 'Nothing ran');
+      render(); return;
+    }
+    d.idx = 2;
+    if (!await stage(2, [trivyText(def.trivy), 'Waiting for an admin to approve. Nothing runs yet.'], true)) return;
+    d.review = true; state.busy = false;
+    var existing = appById(def.name);
+    if (existing && existing.status === 'running') { d.newVersionOf = existing.id; tick('p2-version'); }
+    tick('p2-waits');
+    logEvent('Platform', def.name + ' uploaded and checked; waiting for approval', state.session.u, 'Nothing runs yet');
+    render();
+  }
+
+  async function approve() {
+    var d = state.deploy, f = state.form;
+    if (!d || !d.review || !isAdmin()) return;
+    if (!d.def.port) {
+      var port = parseInt(f.port, 10);
+      if (!(port > 0 && port < 65536)) { toast('Enter the port the app listens on.'); return; }
+      d.def.port = port;
+      d.lines[1].push('Port ' + port + ', given once on the review screen');
+    }
+    var access = 'all';
+    if (f.access === 'some') {
+      access = state.users.filter(function (u) { return f['acc_' + u.u]; }).map(function (u) { return u.u; });
+      if (!access.length) { toast('Pick at least one account, or choose everyone.'); return; }
+    }
+    d.review = false; state.busy = true;
+    d.lines[2].push('Approved by ' + state.session.u);
+    d.idx = 3;
+    if (!await stage(3, ['New key created in RAM', 'Secrets encrypted into one locked file; its SHA-256 recorded', 'Key sealed in the TPM under the same rule as Gemma\u2019s key', 'Readable copies deleted'])) return;
+    if (!await stage(4, ['TPM released the key', 'Locked file decrypted into /run/cg-apps/' + d.def.name + '/', 'Each secret file mounted where the zip put it, read-only', 'Container started: read-only, no internet, 1 CPU, 1 GB'])) return;
+    if (!await stage(5, ['Health check passed', 'Route /apps/' + d.def.name + ' created behind login', 'Trust Center entry added'])) return;
+    var app = { id: d.def.name, name: d.def.title, kind: d.def.kind, repo: d.def.repo, digest: d.digest, port: d.def.port, access: access, status: 'running', via: 'pipeline', approvedBy: state.session.u, about: d.def.about, served: 0 };
+    var i = state.apps.findIndex(function (a) { return a.id === app.id && !a.removed; });
+    if (i >= 0) state.apps[i] = app; else state.apps.push(app);
+    d.done = true; state.busy = false;
+    logEvent('Platform', state.session.u + ' approved ' + app.id + '; it started', state.session.u, accessLabel(app));
+    render();
+  }
+
+  async function runApp(form) {
+    var a = appById(state.runApp);
+    if (!a || a.status !== 'running' || state.busy) return;
+    var input;
+    if (a.kind === 'classifier') {
+      if (!state.form.photo) { toast('Pick a sample photo or upload one first.'); return; }
+      input = state.form.photo.name;
+    } else {
+      var tf = field(form, 'text'); input = tf ? tf.value.trim() : '';
+      if (!input) { toast('Type some text first.'); return; }
+      state.form.text = input;
+    }
+    state.busy = true; state.result = null;
+    if (!state.session.attestedApps[a.id]) {
+      var ok = await playSteps('app:' + a.id, appSteps(a), 'Enclave checked for ' + a.name + ' in this session');
+      if (!state.session) return;
+      if (!ok) { state.busy = false; return; }
+      state.session.attestedApps[a.id] = true;
+      logEvent('Platform', 'Session ' + state.session.id + ' checked the enclave for ' + a.id, state.session.u);
+    } else render();
+    await sleep(380);
+    if (!state.session) return;
+    if (a.kind === 'sentiment') { var r = sentimentOf(input); state.result = { app: a.id, kind: 'sentiment', label: r.label, score: r.score }; }
+    else if (a.kind === 'classifier') state.result = { app: a.id, kind: 'classifier', name: input, labels: classify(input) };
+    else state.result = { app: a.id, kind: 'generic', text: '200 OK from ' + a.id + ' on 127.0.0.1:' + a.port + ' (simulated reply to ' + input.length + ' characters)' };
+    state.busy = false; a.served++; state.session.used[a.id] = true;
+    if (a.kind === 'sentiment') { tick('p1-result'); if (a.via === 'pipeline') tick('p2-sentiment'); }
+    if (a.kind === 'classifier' && a.via === 'pipeline') tick('p2-classifier');
+    checkOneLogin();
+    render();
+  }
+
+  function targetApp(prefer) {
+    var running = liveApps().filter(function (a) { return !a.builtin && a.status === 'running'; });
+    return running.find(function (a) { return a.kind === prefer; }) || running[0];
+  }
+
+  async function reboot() {
+    if (state.busy) return;
+    state.busy = true; state.booting = true;
+    state.chain = { hw: 'check', cert: 'wait', tpm: 'wait' };
+    var appsToStart = liveApps().filter(function (a) { return !a.builtin && a.status !== 'tampered'; });
+    liveApps().forEach(function (a) { if (a.status !== 'tampered') a.status = 'booting'; });
+    logEvent('Platform', 'VM rebooting; every session ends', state.session.u);
+    render();
+    await sleep(600); state.chain.hw = 'ok'; state.chain.cert = 'check'; renderSpine();
+    await sleep(600); state.chain.cert = 'ok'; state.chain.tpm = 'check'; renderSpine();
+    await sleep(600); state.chain.tpm = 'ok'; renderSpine();
+    await sleep(400); appById('gemma').status = 'running'; renderSpine();
+    for (var i = 0; i < appsToStart.length; i++) {
+      var a = appsToStart[i];
+      await sleep(450);
+      a.status = 'running';
+      logEvent('Platform', a.id + ' started again after Gemma: fingerprint approved, locked file unchanged', 'Boot');
+      if (a.kind === 'sentiment' && a.via === 'manual') tick('p1-reboot');
+      if (a.via === 'pipeline') tick('p2-reboot');
+      renderSpine();
+    }
+    liveApps().forEach(function (a) { if (a.status === 'tampered') logEvent('Locked model', a.id + ' stays down: its locked file is still changed', 'Boot', 'Lock it again from clean secrets', 'danger'); });
+    state.booting = false; state.busy = false; state.bootAt = clock();
+    logEvent('Platform', 'Secure startup complete: SEV-SNP verified, Certifier proof verifies, keys released', 'Boot');
+    state.session = null; state.attest = null; state.result = null; state.portal = null; state.view = 'login'; state.loginMode = 'login';
+    state.notice = 'The VM restarted, so every session ended. Log in again; your first request re-checks the enclave.';
+    render();
+  }
+
+  /* ------------------------------------------------------------ actions */
+  var ACT = {
+    attackPrepare: function () { ensureDemoApp('demo-classifier', 'Image classifier (demo)', 'classifier', 'Labels a photo. Demo target.'); ensureDemoApp('demo-feed', 'Text service (demo)', 'sentiment', 'Returns sentiment. Demo target.'); state.attack = { step: 0, playing: false, done: false, ready: true }; logEvent('Platform', 'Walkthrough scenario ready: two demo apps running', state.session.u); render(); },
+    attackNext: function () { attackStep(); },
+    attackPlay: async function () { while (state.session && state.attack && state.attack.ready && !state.attack.done) { await attackStep(); } },
+    attackReset: function () { state.attack = { step: 0, playing: false, done: false, ready: true }; ['demo-classifier', 'demo-feed'].forEach(function (id) { var a = appById(id); if (a) a.status = 'running'; }); logEvent('Platform', 'Walkthrough scenario reset', state.session.u); render(); },
+    attackRestore: function () { var a = appById('demo-classifier'); if (a && a.status === 'tampered') { a.status = 'running'; logEvent('Platform', 'demo-classifier locked again from clean secrets and restarted', state.session.u, 'Logged with who and when'); } render(); },
+    portal: function (el) { state.portal = el.getAttribute('data-p'); state.loginError = ''; state.loginMode = 'login'; render(); },
+    backPortal: function () { state.portal = null; state.loginError = ''; state.loginMode = 'login'; render(); },
+    fill: function (el) {
+      var f = document.querySelector('form[data-form="login"]');
+      if (f) { field(f, 'u').value = el.getAttribute('data-u'); field(f, 'p').value = el.getAttribute('data-p'); field(f, 'p').focus(); }
+    },
+    toggleSignup: function () { state.loginMode = state.loginMode === 'signup' ? 'login' : 'signup'; state.loginError = ''; render(); },
+    unban: function () { state.bannedIPs = state.bannedIPs.filter(function (ip) { return ip !== MY_IP; }); state.failed = 0; state.loginError = ''; logEvent('Lockout', 'Lockout lifted for ' + MY_IP + ' (demo)', 'Demo'); render(); },
+    logout: function () { logEvent('Access', state.session.u + ' logged out', MY_IP); state.session = null; state.attest = null; state.result = null; state.portal = null; state.view = 'login'; state.notice = ''; render(); },
+    expire: function () {
+      logEvent('Access', 'Session ' + state.session.id + ' for ' + state.session.u + ' expired after 15 min idle', MY_IP);
+      state.session = null; state.attest = null; state.result = null; state.portal = null; state.view = 'login';
+      state.notice = 'Your session ended after 15 minutes idle. Log in again; your first request re-checks the enclave.';
+      render();
+    },
+    reset: function () { if (window.confirm('Reset the whole demo? Every app, account change and event goes back to the start.')) { state = freshState(); logEvent('Platform', 'VM started: SEV-SNP verified, Certifier proof verifies, Gemma loaded into encrypted RAM', 'Boot', 'Boot pre-warm'); render(); } },
+    go: function (el) {
+      var v = el.getAttribute('data-view');
+      state.view = v; state.attest = null; state.result = null;
+      if (v === 'deploy' && !isAdmin()) {
+        logEvent('Access', 'Refused the upload page for plain user ' + state.session.u, MY_IP, 'Refused');
+        state.flags.userRefused = true; checkRoles();
+      }
+      if (v === 'apps' && !isAdmin()) {
+        var hidden = liveApps().some(function (a) { return !a.builtin && !canUse(a); });
+        if (hidden) tick('a-perapp');
+      }
+      render(); focusMainHeading();
+    },
+    open: function (el) {
+      var id = el.getAttribute('data-id');
+      state.attest = null; state.result = null;
+      if (id === 'gemma') { state.view = 'chat'; render(); focusMainHeading(); return; }
+      state.runApp = id; state.view = 'run';
+      state.form.photo = null; state.form.text = '';
+      render(); focusMainHeading();
+    },
+    sample: function (el) {
+      var k = el.getAttribute('data-k');
+      var s = SAMPLES.find(function (x) { return x.k === k; });
+      var url = '';
+      try {
+        var c = document.createElement('canvas'); c.width = 240; c.height = 160;
+        var ctx = c.getContext && c.getContext('2d');
+        if (ctx) {
+          ctx.fillStyle = s.bg; ctx.fillRect(0, 0, 240, 160);
+          ctx.font = '96px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s.emoji, 120, 86);
+          url = c.toDataURL('image/png');
+        }
+      } catch (e) { url = ''; }
+      state.form.photo = { name: k + '.jpg', url: url };
+      render();
+    },
+    verify: async function () {
+      if (state.busy) return;
+      state.busy = true;
+      var nonce = hex(16);
+      var ok = await playSteps('trust', [
+        ['Fresh nonce created in your browser', nonce],
+        ['Report fetched from the enclave', 'Read through the vTPM'],
+        ['VCEK chain checked', 'ARK, ASK and VCEK from AMD KDS; snpguest: the VEK signed the report'],
+        ['Report binds the vTPM attestation key', 'Runtime data hash matches the report'],
+        ['Quote signed over your nonce', 'So this is not a replayed old report'],
+        ['Firmware at or above the minimum', 'TCB floor met']
+      ], 'Verified with nonce ' + nonce.slice(0, 8) + '\u2026');
+      state.busy = false;
+      if (ok) { state.trustChecked = clock() + ', fresh nonce'; logEvent('Platform', 'Trust Center verification passed with a fresh nonce', state.session ? state.session.u : ''); }
+      render();
+    },
+    upload: function () { upload(); },
+    approve: function () { approve(); },
+    discard: function () { logEvent('Platform', 'Upload of ' + state.deploy.def.name + ' discarded; nothing ran', state.session.u); state.deploy = null; state.busy = false; render(); },
+    newDeploy: function () { state.deploy = null; state.busy = false; render(); },
+    p1next: function () { p1Step(); },
+    p1all: async function () {
+      while (state.session && state.phase1.step < P1.length) { await p1Step(); }
+    },
+    relock: async function (el) {
+      var a = appById(el.getAttribute('data-id'));
+      if (!a) return;
+      a.status = 'restarting'; render();
+      await sleep(900);
+      a.status = 'running'; a.digest = a.digest;
+      logEvent('Platform', a.id + ' locked again from clean secrets: fresh key, new locked file, restarted', state.session.u, 'Logged with who and when');
+      render();
+    },
+    remove: function (el) {
+      var a = appById(el.getAttribute('data-id'));
+      if (!a || !window.confirm('Remove ' + a.name + '? Its container, locked file, sealed key and approval are deleted.')) return;
+      a.removed = true;
+      logEvent('Platform', state.session.u + ' removed ' + a.id + ': container, locked file, sealed key and approval deleted', state.session.u);
+      render();
+    },
+    makeAdmin: function (el) {
+      var u = state.users.find(function (x) { return x.u === el.getAttribute('data-u'); });
+      if (!u || !isAdmin()) return;
+      u.role = 'admin';
+      logEvent('Access', state.session.u + ' made ' + u.u + ' an admin', state.session.u, 'Logged with who and when');
+      state.flags.adminAdded = true; checkRoles();
+      render();
+    },
+    toggleBlock: function (el) {
+      var u = state.users.find(function (x) { return x.u === el.getAttribute('data-u'); });
+      if (!u || !isAdmin()) return;
+      u.blocked = !u.blocked;
+      logEvent('Access', state.session.u + (u.blocked ? ' blocked ' : ' unblocked ') + u.u, state.session.u, u.blocked ? 'Loses Gemma and every app together' : 'Can log in again');
+      render();
+    },
+    reboot: function () { reboot(); },
+    simBrute: async function () {
+      if (state.busy) return; state.busy = true; render();
+      for (var i = 1; i <= 8; i++) { await sleep(110); logEvent('Lockout', 'Failed website login for "admin" (' + i + ' of 8)', '203.0.113.50'); renderSpine(); }
+      if (state.bannedIPs.indexOf('203.0.113.50') < 0) state.bannedIPs.push('203.0.113.50');
+      logEvent('Lockout', '8 failed logins in 10 minutes', '203.0.113.50', 'Address locked out for 1 hour', 'warn');
+      tick('l-lockout'); state.busy = false; render();
+    },
+    simTamper: async function () {
+      var a = targetApp('classifier');
+      if (!a) { toast('Deploy an app first, then try this.'); return; }
+      if (state.busy) return; state.busy = true;
+      logEvent('Tamper log', 'Write to /opt/cg/apps/' + a.id + '/bundle.enc', 'login user 1002 from 203.0.113.77', 'Recorded', 'warn'); render();
+      await sleep(600);
+      if (state.bannedIPs.indexOf('203.0.113.77') < 0) state.bannedIPs.push('203.0.113.77');
+      logEvent('Intruder blocker', 'Blocked 203.0.113.77, ended its SSH session, sent an alert', '203.0.113.77', 'Within 2 seconds', 'warn'); render();
+      await sleep(600);
+      a.status = 'tampered';
+      logEvent('Locked model', a.id + ' stopped: its locked file no longer matches the recorded SHA-256', 'Integrity check', 'Gemma and other apps keep serving', 'danger');
+      state.flags.tamperRefused = true;
+      tick('l-tamper'); tick('l-onlyone'); checkRefused();
+      state.busy = false; render();
+    },
+    simShell: async function () {
+      var a = targetApp('classifier');
+      if (!a) { toast('Deploy an app first, then try this.'); return; }
+      if (state.busy) return; state.busy = true;
+      logEvent('Tamper log', 'Shell opened inside ' + a.id + ' (docker exec)', 'login user 1003 from 203.0.113.78', 'Recorded', 'warn'); render();
+      await sleep(600);
+      if (state.bannedIPs.indexOf('203.0.113.78') < 0) state.bannedIPs.push('203.0.113.78');
+      logEvent('Intruder blocker', 'Alert sent, session ended, 203.0.113.78 blocked', '203.0.113.78', 'App keeps serving', 'warn');
+      tick('l-shell'); state.busy = false; render();
+    },
+    simUnapproved: async function () {
+      if (state.busy) return; state.busy = true;
+      logEvent('Locked model', 'Refused to start evil/miner@' + shortHash('sha256:' + hex(32)) + ': not on the approved list', 'login user 1004 from 203.0.113.79', 'Nothing ran', 'warn'); render();
+      await sleep(500);
+      if (state.bannedIPs.indexOf('203.0.113.79') < 0) state.bannedIPs.push('203.0.113.79');
+      logEvent('Intruder blocker', 'Alert sent, 203.0.113.79 blocked', '203.0.113.79', '', 'warn');
+      state.flags.unapprovedRefused = true; checkRefused();
+      state.busy = false; render();
+    },
+    simKill: async function () {
+      var a = targetApp('classifier');
+      if (!a) { toast('Deploy an app first, then try this.'); return; }
+      if (state.busy) return; state.busy = true;
+      a.status = 'restarting';
+      logEvent('Watchdog', a.id + ' container killed', 'kill -9 from 203.0.113.80', '', 'warn'); render();
+      await sleep(1800);
+      if (a.status === 'restarting') a.status = 'running';
+      logEvent('Watchdog', a.id + ' restarted from its approved image and locked file', 'Watchdog', 'Back in 2 seconds');
+      tick('l-kill'); state.busy = false; render();
+    },
+    simInternet: function () {
+      var a = targetApp('sentiment');
+      if (!a) { toast('Deploy an app first, then try this.'); return; }
+      logEvent('Locked model', a.id + ' blocked from reaching 93.184.216.34:443 (CG-EGRESS-DENY)', a.id, 'App keeps running; nothing left the VM', 'warn');
+      if (a.kind === 'sentiment' && a.via === 'manual') tick('p1-internet');
+      tick('p2-internet');
+      render();
+    }
+  };
+
+  var SUBMIT = {
+    login: function (f) {
+      var u = field(f, 'u').value.trim(), p = field(f, 'p').value;
+      if (state.bannedIPs.indexOf(MY_IP) >= 0) return;
+      var user = state.users.find(function (x) { return x.u === u; });
+      if (!user || user.p !== p) {
+        state.failed++;
+        logEvent('Lockout', 'Failed login for "' + (u || 'blank') + '"', MY_IP);
+        if (state.failed >= 8) {
+          state.bannedIPs.push(MY_IP); state.loginError = '';
+          logEvent('Lockout', '8 failed logins in 10 minutes', MY_IP, 'Address locked out for 1 hour', 'warn');
+          tick('l-lockout');
+        } else {
+          state.loginError = 'Wrong username or password. ' + (8 - state.failed) + ' tries left before ' + MY_IP + ' is locked out.';
+        }
+        render(); return;
+      }
+      if (user.blocked) {
+        state.loginError = 'This account is blocked, so it cannot open Gemma or any app.';
+        logEvent('Access', 'Refused login for blocked account ' + u, MY_IP, 'Refused');
+        tick('a-block'); render(); return;
+      }
+      if (state.portal === 'admin' && user.role !== 'admin') { state.loginError = 'This is the admin console. ' + u + ' is a customer account — go Back and choose “Use Gemma and the apps”.'; render(); return; }
+      if (state.portal === 'user' && user.role === 'admin') { state.loginError = 'This is the customer sign-in. Admins use the admin console — go Back and choose it.'; render(); return; }
+      state.failed = 0; state.loginError = ''; state.notice = '';
+      state.session = { u: user.u, role: user.role, id: hex(3), started: Date.now(), attested: false, attestedApps: {}, used: {} };
+      state.view = user.role === 'admin' ? 'deploy' : 'apps'; state.chat = []; state.attest = null; state.result = null;
+      logEvent('Access', user.u + ' logged in', MY_IP);
+      render(); focusMainHeading();
+    },
+    signup: function (f) {
+      var u = field(f, 'u').value.trim(), p = field(f, 'p').value;
+      if (u.length < 3) { state.loginError = 'Usernames need at least 3 characters.'; render(); return; }
+      if (p.length < 8) { state.loginError = 'Passwords need at least 8 characters.'; render(); return; }
+      if (state.users.some(function (x) { return x.u === u; })) { state.loginError = 'That username is taken. Pick another one.'; render(); return; }
+      state.users.push({ u: u, p: p, role: 'user', blocked: false, label: 'Self sign-up' });
+      logEvent('Access', 'Account ' + u + ' created as a plain user', MY_IP, 'Sign-up never creates admins');
+      state.loginMode = 'login';
+      state.session = { u: u, role: 'user', id: hex(3), started: Date.now(), attested: false, attestedApps: {}, used: {} };
+      state.view = 'apps'; state.chat = []; state.loginError = '';
+      render(); focusMainHeading();
+    },
+    chat: async function (f) {
+      var text = field(f, 'm').value.trim();
+      if (!text || state.busy) return;
+      state.chat.push({ from: 'you', text: text }); state.busy = true;
+      if (!state.session.attested) {
+        var ok = await playSteps('gemma', GEMMA_STEPS);
+        if (!state.session) return;
+        if (!ok) { state.busy = false; return; }
+        state.session.attested = true; state.session.attestedAt = clock();
+        logEvent('Platform', 'Session ' + state.session.id + ' re-attested before its first chat', state.session.u);
+      } else render();
+      await sleep(520);
+      if (!state.session) return;
+      state.chat.push({ from: 'gemma', text: gemmaReply(text) });
+      state.busy = false; state.session.used.gemma = true; appById('gemma').served++;
+      checkOneLogin(); render();
+      var inp = document.getElementById('chatin'); if (inp) inp.focus();
+    },
+    run: function (f) { runApp(f); }
+  };
+
+  /* ------------------------------------------------------------ wiring */
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-act]');
+    if (!el) return;
+    var fn = ACT[el.getAttribute('data-act')];
+    if (fn) { e.preventDefault(); fn(el); }
+  });
+  document.addEventListener('submit', function (e) {
+    var fn = SUBMIT[e.target.getAttribute('data-form')];
+    if (fn) { e.preventDefault(); fn(e.target); }
+  });
+  function onModel(e) {
+    var t = e.target, k = t.getAttribute && t.getAttribute('data-model');
+    if (!k) return;
+    state.form[k] = t.type === 'checkbox' ? t.checked : t.value;
+    if (t.getAttribute('data-rerender') && e.type === 'change') render();
+  }
+  document.addEventListener('input', onModel);
+  document.addEventListener('change', function (e) {
+    onModel(e);
+    var t = e.target, which = t.getAttribute && t.getAttribute('data-file');
+    if (!which || !t.files || !t.files[0]) return;
+    var file = t.files[0];
+    if (which === 'ownImage') {
+      state.form.ownImage = file.name;
+      state.form.ownSize = file.size > 1048576 ? (file.size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(file.size / 1024)) + ' KB';
+      render();
+    } else if (which === 'photo') {
+      var reader = new FileReader();
+      reader.onload = function () { state.form.photo = { name: file.name, url: String(reader.result) }; render(); };
+      reader.readAsDataURL(file);
+    }
+  });
+
+  setInterval(function () {
+    if (!state.session || state.booting) return;
+    liveApps().forEach(function (a) { if (a.status === 'running') a.served += Math.floor(Math.random() * 3); });
+    renderSpine();
+  }, 1600);
+
+  window.__cg = { state: function () { return state; } };
+  render();
+})();
+</script>
+</body>
+</html>
