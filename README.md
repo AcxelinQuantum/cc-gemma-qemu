@@ -9,11 +9,7 @@ stored encrypted, and its key is released only after the VM cryptographically pr
 unmodified. Nobody outside the VM — not the host, not the cloud operator, not another tenant — can read
 what runs inside. And anyone can verify that proof for themselves.
 
-![status](https://img.shields.io/badge/status-live_on_Azure-brightgreen)
-![hardware](https://img.shields.io/badge/hardware-AMD_SEV--SNP-red)
-![cloud](https://img.shields.io/badge/cloud-Azure_DC4as_v5-blue)
-![model](https://img.shields.io/badge/model-Gemma_2B-orange)
-![attestation](https://img.shields.io/badge/attestation-Certifier_Framework-purple)
+🟢 **Status:** Live on Azure &nbsp;·&nbsp; 🔐 **Hardware:** AMD SEV-SNP &nbsp;·&nbsp; ☁️ **Cloud:** Azure DC4as v5 &nbsp;·&nbsp; 🤖 **Model:** Gemma 2B &nbsp;·&nbsp; 📜 **Attestation:** Certifier Framework
 
 </div>
 
