@@ -1,0 +1,21 @@
+llama-server binary: /home/azureuser/llama.cpp/build/bin/llama-server
+version: 0.00.000.464 I srv  llama_server: initializing ...
+version: 0.5.0-dev (build 11186, commit d81aef199)
+built with GNU 13.3.0 for Linux x86_64
+llama.cpp folder: /home/azureuser/llama.cpp
+llama.cpp commit: d81aef19941e145d04f88fb180ea89a67d052ab5
+llama.cpp source: https://github.com/ggerganov/llama.cpp.git
+
+How the backend starts it (from main.go):
+20:	llamaServer    = "/home/azureuser/llama.cpp/build/bin/llama-server"
+168:	fmt.Println("[ STEP 5 ] llama-server loading from RAM...")
+171:		"--host", "127.0.0.1",
+172:		"--port", "8127",
+179:		return fmt.Errorf("failed to start llama-server: %v", err)
+184:		resp, err := http.Get("http://127.0.0.1:8127/health")
+195:	fmt.Println("           llama-server ready ✅")
+197:	fmt.Println("           Listening on 127.0.0.1:8127")
+237:	fmt.Println("[ STEP 5 ] Gemma in encrypted RAM \u2014 llama-server ready \u2705")
+291:	fmt.Println("[ LAYER 5 ] llama-server — Gemma 2B")
+303:	resp, err := http.Post("http://127.0.0.1:8127/v1/chat/completions",
+307:		http.Error(w, "llama-server error: "+err.Error(), http.StatusInternalServerError)

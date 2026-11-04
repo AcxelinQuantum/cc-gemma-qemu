@@ -1,0 +1,4 @@
+Model at runtime: /dev/shm/gemma/gemma.gguf (decrypted into encrypted RAM only, never on disk)
+Stored encrypted on disk as: gemma.gguf.enc (key sealed in the vTPM to PCR 23)
+SHA-256 of the decrypted model: e0aee85060f168f0f2d8473d7ea41ce2f3230c1bc1374847505ea599288a7787
+Size: 1.6G

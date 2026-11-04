@@ -1,0 +1,16 @@
+# How to rebuild the llama-server used here (llama.cpp, unchanged, commit d81aef19)
+# The original build commands were not in shell history; these are the standard
+# steps for this exact version.
+
+git clone https://github.com/ggerganov/llama.cpp.git
+cd llama.cpp
+git checkout d81aef19941e145d04f88fb180ea89a67d052ab5
+cmake -B build
+cmake --build build --config Release --target llama-server -j
+
+# Result: build/bin/llama-server  (version 0.5.0-dev, build 11186)
+
+# How the backend starts it (main.go): it loads the model from encrypted RAM and
+# listens only on the VM itself, never on the network:
+#   /home/azureuser/llama.cpp/build/bin/llama-server -m /dev/shm/gemma/gemma.gguf \
+#       --host 127.0.0.1 --port 8127

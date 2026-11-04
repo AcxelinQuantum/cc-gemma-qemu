@@ -1,0 +1,19 @@
+diff --git a/src/tpm2/tpm2_support.cc b/src/tpm2/tpm2_support.cc
+index c74db149..2969ad6a 100644
+--- a/src/tpm2/tpm2_support.cc
++++ b/src/tpm2/tpm2_support.cc
+@@ -1833,11 +1833,11 @@ bool tpm_Init(const string &device_name,
+     }
+   } else {
+     if (!get_endorsement_cert(g_tpm, &g_serialized_endorsement_cert)) {
+-      printf("%s() error, line %d, can't get endorsement cert from tpm\n",
++      printf("%s() warning, line %d, can't get endorsement cert from tpm (Azure vTPM - using self-rooted policy)\n",
+              __func__,
+              __LINE__);
+-      tpm_close();
+-      return false;
++      // Azure vTPM locks NV indices; EK cert not needed with self-rooted policy key
++      g_serialized_endorsement_cert = "";
+     }
+   }
+ 

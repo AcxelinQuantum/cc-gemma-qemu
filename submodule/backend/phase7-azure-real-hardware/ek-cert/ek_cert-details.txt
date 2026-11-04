@@ -1,0 +1,12 @@
+subject=CN = Azure-vTPM-EK, O = ConfidentialGemma
+issuer=CN = AzurevTPM-Root, O = ConfidentialGemma
+notBefore=Sep 28 12:19:35 2026 GMT
+notAfter=Sep 25 12:19:35 2036 GMT
+sha256 Fingerprint=EE:79:CE:11:8E:58:88:D8:4F:97:C5:14:00:F9:5E:83:00:4F:B6:B7:8D:72:16:98:74:A0:9B:48:AD:2A:B9:77
+
+Root certificate (root.der):
+subject=CN = AzurevTPM-Root, O = ConfidentialGemma
+issuer=CN = AzurevTPM-Root, O = ConfidentialGemma
+notBefore=Sep 28 11:58:51 2026 GMT
+notAfter=Sep 25 11:58:51 2036 GMT
+sha256 Fingerprint=2F:BF:7F:25:56:A3:C7:9B:F0:A8:06:5E:64:16:5C:56:F3:03:4B:D9:64:DC:1C:E1:9D:35:4D:B7:94:EA:02:9E

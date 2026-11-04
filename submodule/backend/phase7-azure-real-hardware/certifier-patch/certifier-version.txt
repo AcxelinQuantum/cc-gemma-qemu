@@ -1,0 +1,2 @@
+Certifier commit: edff118bde141ebe02eaa4facbc6215c7714528f
+Certifier source: https://github.com/ccc-certifier-framework/certifier-framework-for-confidential-computing.git

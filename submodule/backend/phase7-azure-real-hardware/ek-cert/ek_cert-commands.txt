@@ -1,0 +1,19 @@
+# How the EK certificate is used on Azure (from shell history)
+
+# Azure's vTPM blocks reading the built-in EK certificate ("NV locked"), so Certifier
+# is given our own EK certificate (ek_cert.der, signed by our AzurevTPM-Root) instead,
+# and the patched tpm2_support.cc treats the failed NV read as a warning.
+
+# Read the Azure HCL / SEV-SNP report from the vTPM:
+sudo tpm2_nvread -C o 0x01400001 -o /tmp/hcl.bin
+
+# Certifier sample app: get certified, then run as server, on the real vTPM:
+./tpm_example_app.exe --data_dir=./app2_data/ --domain_name=dom0 --operation=get-certified \
+  --tpm_device=/dev/tpmrm0 --seal_hierarchy_file_name=seal_hierarchy.bin \
+  --quote_hierarchy_file_name=quote_hierarchy.bin --policy_key_file=./provisioning/policy_key_file.dom0 \
+  --quote_cert_file=./provisioning/quote_cert.crt --measurement_file=./provisioning/measurement \
+  --endorsement_cert_chain_file=./provisioning/ekchain.bin \
+  --endorsement_cert_file_name=./provisioning/ek_cert.der --policy_store_file=policy_store.dom0 --print_all=true
+
+./tpm_example_app.exe --data_dir=./app2_data/ --domain_name=dom0 --operation=run-app-as-server \
+  (same options as above)
