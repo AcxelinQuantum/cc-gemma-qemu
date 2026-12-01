@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>About — Acxelin Quantum</title>
+<meta name="description" content="Why Confidential Gemma exists: the trust problem in cloud AI, why on-premise and contractual answers fall short, and the solution we built.">
+<meta name="theme-color" content="#0F1626">
+<meta property="og:title" content="About — Acxelin Quantum">
+<meta property="og:description" content="Why Confidential Gemma exists: the trust problem in cloud AI, why on-premise and contractual answers fall short, and the solution we built.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,200..700;1,6..72,200..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="apple-touch-icon" href="assets/img/favicon.png">
+</head>
+<body>
+<a class="skip-link" href="#deck">Skip to content</a>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <a class="brand" href="index.html">
+      <img class="brand-mark" src="assets/img/logo.png" alt="Acxelin Quantum" width="710" height="370">
+      <span class="brand-name">Acxelin Quantum<span>Confidential computing</span></span>
+    </a>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="primary-nav"><span data-label>Menu</span></button>
+    <nav class="nav" id="primary-nav" data-open="false" aria-label="Primary">
+      <a href="about.html" aria-current="page">About</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="features.html">Features</a>
+      <a href="product.html">Product</a>
+      <a class="nav-cta" href="contact.html">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main class="deck" id="deck" data-deck>
+  <div class="deck-track">
+    <section class="slide" data-title="Why we started" aria-label="Why we started">
+      <div class="slide-inner">
+
+        <div class="cols cols--wide">
+          <div data-lift>
+            <h1>The cloud asks for trust. We wanted proof.</h1>
+            <p class="lede" style="margin-top:1rem">Confidential Gemma exists because the most valuable data in most organisations is precisely the data they are not allowed to send anywhere.</p>
+          </div>
+          <div class="panel" data-lift="2">
+            <div class="prose">
+              <p>Every time an organisation sends data to a cloud AI service it makes a trust assumption it cannot verify: that the provider's staff will not look, that the hypervisor is honest, that nobody holding root on the host is curious.</p>
+              <p>For a patient record, a privileged legal document or an unannounced trading position, <strong>that assumption is not tolerable</strong>. And those organisations are usually the ones with the most to gain from a capable model.</p>
+              <p>We did not set out to build another model. We set out to remove the assumption.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="slide" data-title="What actually goes wrong" aria-label="What actually goes wrong">
+      <div class="slide-inner">
+
+        <div class="slide-head" data-lift>
+          <h2>What actually goes wrong</h2>
+          <p class="lede">Three separate failures, often mistaken for one.</p>
+        </div>
+        <div class="stack stack--3" data-lift="2">
+          <article class="facet facet--risk">
+            <h3>The host reads everything</h3>
+            <p>In an ordinary virtual machine, guest memory is plaintext to the hypervisor. Whoever controls the host can read a prompt and its response while the model runs. Encryption at rest does not help, because the data must be decrypted to be processed.</p>
+          </article>
+          <article class="facet facet--risk">
+            <h3>Policy is not enforcement</h3>
+            <p>Providers publish strong commitments about handling customer data. Those are promises backed by contract and reputation. They are not measurements. A terms-of-service page cannot be tested, audited at runtime or verified by a third party.</p>
+          </article>
+          <article class="facet facet--risk">
+            <h3>Regulation closes the door</h3>
+            <p>Under rules governing health records, financial data and sovereign information, "we trust our vendor" is frequently not an acceptable control. Without a technical boundary an auditor can inspect, the project never starts.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section class="slide" data-title="The usual answers" aria-label="The usual answers">
+      <div class="slide-inner">
+
+        <div class="slide-head" data-lift>
+          <h2>The usual answers</h2>
+          <p class="lede">Each helps with something. None closes the gap.</p>
+        </div>
+        <div class="stack stack--3" data-lift="2">
+          <div class="card">
+            <h3>Run it on your own hardware</h3>
+            <p>Removes the provider and keeps the insider problem exactly where it was: your own administrators still hold root. It also carries a capital cost that puts it out of reach for most teams who need it.</p>
+          </div>
+          <div class="card">
+            <h3>Sign a data processing agreement</h3>
+            <p>A strong agreement reduces legal exposure and is worth having. It does not change what is technically possible at the other end, and offers an auditor nothing to inspect but the document.</p>
+          </div>
+          <div class="card">
+            <h3>Encrypt the data</h3>
+            <p>At rest and in transit are table stakes, and between them they cover every moment except the one that matters. To run inference the data must be decrypted into memory, and memory is where it is exposed.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="slide" data-title="What we built" aria-label="What we built">
+      <div class="slide-inner">
+
+        <div class="slide-head" data-lift>
+          <h2>What we built</h2>
+          <p class="lede">The data is encrypted in memory as well, by the processor itself.</p>
+        </div>
+        <div class="cols" data-lift="2">
+          <div class="prose">
+            <p>The model runs inside an AMD SEV-SNP confidential virtual machine. The Secure Processor generates a memory encryption key that never leaves the silicon and that the hypervisor cannot request. A host administrator who dumps that memory gets ciphertext.</p>
+            <p>The weights are encrypted at rest, and the key that decrypts them is sealed to a virtual TPM register holding a measurement of the exact software stack. Change the stack and the key is never released. The model <em>fails to start</em> rather than starting in a state you did not approve.</p>
+            <p>Asking you to believe that would reproduce the original problem, so the system publishes a hardware attestation report signed by the chip, with a certificate chain back to AMD's root key.</p>
+          </div>
+          <div class="boundary">
+            <div class="bcol bcol--out">
+              <h3>No longer trusted</h3>
+              <ul class="blist">
+                <li>The cloud provider's staff and processes</li>
+                <li>The hypervisor and host operating system</li>
+                <li>Anyone holding root on the host</li>
+                <li>Other tenants on the same machine</li>
+                <li>Our word about any of the above</li>
+              </ul>
+            </div>
+            <div class="bcol bcol--in">
+              <h3>Still trusted</h3>
+              <ul class="blist">
+                <li>AMD's silicon and Secure Processor firmware</li>
+                <li>The measured software stack in the enclave</li>
+                <li>The certificate chain rooted at AMD</li>
+                <li>Your own administrators of the guest</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <p class="micro" style="margin-top:1rem" data-lift="3">Confidential computing does not remove trust. It shrinks what you have to trust to a hardware root you can name, and makes the rest measurable.</p>
+      </div>
+    </section>
+    <section class="slide" data-title="Who this is for" aria-label="Who this is for">
+      <div class="slide-inner">
+
+        <div class="slide-head" data-lift>
+          <h2>Who this is for</h2>
+          <p class="lede">Organisations whose best data is the data they cannot send anywhere.</p>
+        </div>
+        <div class="stack stack--4" data-lift="2">
+          <article class="card"><h3>Healthcare and life sciences</h3><p>Clinical notes, imaging reports and trial data where confidentiality is a legal obligation rather than a preference.</p></article>
+          <article class="card"><h3>Financial services</h3><p>Positions, client holdings and internal research that must not be visible to an infrastructure provider or a co-tenant.</p></article>
+          <article class="card"><h3>Legal and public sector</h3><p>Privileged material and sovereign information where the chain of custody must survive outside scrutiny.</p></article>
+          <article class="card"><h3>Teams with their own models</h3><p>Proprietary weights representing years of work that cannot be handed to a host who could copy them out of memory.</p></article>
+        </div>
+        <div class="actions" data-lift="3"><a class="btn btn--seal" href="architecture.html">See how it is built</a></div>
+      </div>
+    </section>
+
+  </div>
+
+  <button class="deck-arrow deck-arrow--prev" type="button" aria-label="Previous section">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
+  </button>
+  <button class="deck-arrow deck-arrow--next" type="button" aria-label="Next section">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+  </button>
+
+  <p class="more-hint" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+    more on this slide
+  </p>
+</main>
+
+<div class="lightbox" id="lightbox" data-open="false" role="dialog" aria-modal="true" aria-label="Screenshot, full size">
+  <button class="lightbox-close" type="button" aria-label="Close">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+  </button>
+  <figure><img alt=""><figcaption></figcaption></figure>
+</div>
+
+<div class="deck-rail">
+  <div class="rail-inner">
+    <ol class="pips" aria-label="Sections"></ol>
+    <p class="rail-now"></p>
+    <p class="rail-legal">&copy; <span data-year>2026</span> Acxelin Quantum</p>
+  </div>
+</div>
+
+<script src="assets/js/site.js"></script>
+</body>
+</html>

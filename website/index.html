@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Acxelin Quantum — Confidential Gemma</title>
+<meta name="description" content="Confidential Gemma runs a language model inside an AMD SEV-SNP enclave. Memory is encrypted by the processor, the model key is sealed to a vTPM, and the attestation is yours to verify.">
+<meta name="theme-color" content="#0F1626">
+<meta property="og:title" content="Acxelin Quantum — Confidential Gemma">
+<meta property="og:description" content="Confidential Gemma runs a language model inside an AMD SEV-SNP enclave. Memory is encrypted by the processor, the model key is sealed to a vTPM, and the attestation is yours to verify.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,200..700;1,6..72,200..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="apple-touch-icon" href="assets/img/favicon.png">
+</head>
+<body>
+<a class="skip-link" href="#deck">Skip to content</a>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <a class="brand" href="index.html">
+      <img class="brand-mark" src="assets/img/logo.png" alt="Acxelin Quantum" width="710" height="370">
+      <span class="brand-name">Acxelin Quantum<span>Confidential computing</span></span>
+    </a>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="primary-nav"><span data-label>Menu</span></button>
+    <nav class="nav" id="primary-nav" data-open="false" aria-label="Primary">
+      <a href="about.html">About</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="features.html">Features</a>
+      <a href="product.html">Product</a>
+      <a class="nav-cta" href="contact.html">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main class="deck" id="deck" data-deck>
+  <div class="deck-track">
+    <section class="slide hero-slide" data-title="Confidential AI inference" aria-label="Confidential AI inference">
+      <div class="hero-canvas-wrap" aria-hidden="true"><canvas id="enclave-canvas"></canvas></div>
+      <div class="hero-veil" aria-hidden="true"></div>
+      <div class="slide-inner">
+
+        <p class="eyebrow" data-lift><span class="pulse" aria-hidden="true"></span>Live on Azure confidential compute, AMD EPYC with SEV-SNP</p>
+        <h1 data-lift>Run AI on data nobody else can read. <span class="seal">Including us.</span></h1>
+        <p class="lede" data-lift="2">Confidential Gemma runs a language model inside a hardware-encrypted enclave. The processor encrypts memory, the model key is sealed to a virtual TPM, and the proof is a signed hardware report you can check against AMD yourself.</p>
+        <div class="actions" data-lift="3">
+          <a class="btn btn--seal" href="product.html">See the product</a>
+          <a class="btn btn--trace" href="architecture.html">Read the architecture</a>
+        </div>
+      </div>
+    </section>
+    <section class="slide" data-title="The claim, and how you check it" aria-label="The claim, and how you check it">
+      <div class="slide-inner">
+
+        <div class="slide-head" data-lift>
+          <h2>The claim, and how you check it</h2>
+          <p class="lede">Three statements. None of them needs you to take our word for it.</p>
+        </div>
+        <div class="stack stack--3" data-lift="2">
+          <article class="card">
+            <svg class="card-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 14h3M14 14h3"/><path d="m5 19 14-14" stroke-width="1.1" opacity=".55"/></svg>
+            <h3>The host cannot read your memory</h3>
+            <p>AMD SEV-SNP encrypts guest memory with a key generated and held inside the processor's Secure Processor. The hypervisor, the host OS and anyone with root on the host see ciphertext.</p>
+          </article>
+          <article class="card">
+            <svg class="card-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v2.5"/></svg>
+            <h3>The model unlocks only on approved software</h3>
+            <p>The key that decrypts the weights is sealed to a virtual TPM register holding a measurement of the running stack. Alter the stack and the key is simply never released.</p>
+          </article>
+          <article class="card">
+            <svg class="card-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="9.5" r="5.5"/><path d="m9 14.5-1.5 6L12 18l4.5 2.5-1.5-6"/><path d="m10 9.5 1.5 1.5 3-3" stroke-width="1.7"/></svg>
+            <h3>You verify it, we do not</h3>
+            <p>The Trust Center serves a live attestation report signed by the chip itself, with the full certificate chain back to AMD's root key. Download the raw report and verify it independently.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section class="slide" data-title="Start wherever your scepticism is" aria-label="Start wherever your scepticism is">
+      <div class="slide-inner">
+
+        <div class="slide-head" data-lift>
+          <h2>Start wherever your scepticism is</h2>
+          <p class="lede">Most people arrive with one of three questions. Each has its own page.</p>
+        </div>
+        <div class="stack stack--3" data-lift="2">
+          <a class="card" href="about.html">
+            <h3>Why does this need to exist?</h3>
+            <p>The problem with cloud AI today, why on-premise and contractual answers do not solve it, and what we built instead.</p>
+            <span class="go">About the problem</span>
+          </a>
+          <a class="card" href="architecture.html">
+            <h3>How is it actually built?</h3>
+            <p>The trust boundary, memory encryption, key sealing to the vTPM, the attestation chain and the network topology.</p>
+            <span class="go">Architecture and design</span>
+          </a>
+          <a class="card" href="product.html">
+            <h3>What do I get?</h3>
+            <p>Confidential Gemma, the consoles, the Trust Center, live attestation and what a request looks like end to end.</p>
+            <span class="go">The product</span>
+          </a>
+        </div>
+      </div>
+    </section>
+    <section class="slide" data-title="Where we are today" aria-label="Where we are today">
+      <div class="slide-inner">
+
+        <div class="slide-head" data-lift>
+          <h2>Where we are today</h2>
+          <p class="lede">Written plainly, because overstating a security claim is worse than having a gap.</p>
+        </div>
+        <div class="stack stack--2" data-lift="2">
+          <div class="panel panel--sealed">
+            <div class="panel-head"><h3>Running and tested</h3><span class="chip chip--live">Live</span></div>
+            <ul class="ticks">
+              <li>Gemma serving inside an SEV-SNP confidential VM</li>
+              <li>Model weights encrypted at rest, key sealed to vTPM register 23</li>
+              <li>Trust Center with live attestation and downloadable report</li>
+              <li>Admin and user consoles with one-time password MFA</li>
+              <li>Six protection layers, each verified against the running system</li>
+              <li>Outbound traffic restricted by two independent controls</li>
+            </ul>
+          </div>
+          <div class="panel panel--blue">
+            <div class="panel-head"><h3>In development</h3><span class="chip chip--dev">Next</span></div>
+            <ul class="ticks">
+              <li>TLS on the public endpoint, pending domain mapping</li>
+              <li>Retry on transient attestation failures rather than caching the first result</li>
+              <li>Per-application stop targets for the runtime integrity layer</li>
+              <li>Hardware-backed key release for customer-supplied models</li>
+              <li>Multi-tenant isolation with a sealed key per tenant</li>
+            </ul>
+          </div>
+        </div>
+        <p class="micro" style="margin-top:1rem" data-lift="3">If a control is listed as live, it has been exercised against the running system rather than reasoned about on paper.</p>
+      </div>
+    </section>
+    <section class="slide" data-title="Get in touch" aria-label="Get in touch">
+      <div class="slide-inner">
+
+        <div class="panel panel--sealed" style="display:grid;gap:1.1rem;justify-items:start" data-lift>
+          <h2 style="max-width:24ch">Bring us the workload you cannot put in the cloud</h2>
+          <p class="prose" style="margin:0">Regulated records, privileged documents, proprietary model weights. If the blocker has always been that someone else holds the keys, this is the conversation to have.</p>
+          <div class="actions" style="margin-top:.25rem">
+            <a class="btn btn--seal" href="contact.html">Talk to the team</a>
+            <a class="btn btn--trace" href="product.html">See it running first</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <button class="deck-arrow deck-arrow--prev" type="button" aria-label="Previous section">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
+  </button>
+  <button class="deck-arrow deck-arrow--next" type="button" aria-label="Next section">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+  </button>
+
+  <p class="more-hint" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+    more on this slide
+  </p>
+</main>
+
+<div class="lightbox" id="lightbox" data-open="false" role="dialog" aria-modal="true" aria-label="Screenshot, full size">
+  <button class="lightbox-close" type="button" aria-label="Close">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+  </button>
+  <figure><img alt=""><figcaption></figcaption></figure>
+</div>
+
+<div class="deck-rail">
+  <div class="rail-inner">
+    <ol class="pips" aria-label="Sections"></ol>
+    <p class="rail-now"></p>
+    <p class="rail-legal">&copy; <span data-year>2026</span> Acxelin Quantum</p>
+  </div>
+</div>
+
+<script src="assets/js/site.js"></script>
+</body>
+</html>

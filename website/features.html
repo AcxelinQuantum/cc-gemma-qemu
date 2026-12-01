@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Features — Acxelin Quantum</title>
+<meta name="description" content="Authentication with one-time-code MFA, separate admin and user consoles, and six independent layers of runtime protection.">
+<meta name="theme-color" content="#0F1626">
+<meta property="og:title" content="Features — Acxelin Quantum">
+<meta property="og:description" content="Authentication with one-time-code MFA, separate admin and user consoles, and six independent layers of runtime protection.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,200..700;1,6..72,200..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="apple-touch-icon" href="assets/img/favicon.png">
+</head>
+<body>
+<a class="skip-link" href="#deck">Skip to content</a>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <a class="brand" href="index.html">
+      <img class="brand-mark" src="assets/img/logo.png" alt="Acxelin Quantum" width="710" height="370">
+      <span class="brand-name">Acxelin Quantum<span>Confidential computing</span></span>
+    </a>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="primary-nav"><span data-label>Menu</span></button>
+    <nav class="nav" id="primary-nav" data-open="false" aria-label="Primary">
+      <a href="about.html">About</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="features.html" aria-current="page">Features</a>
+      <a href="product.html">Product</a>
+      <a class="nav-cta" href="contact.html">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main class="deck" id="deck" data-deck>
+  <div class="deck-track">
+    <section class="slide" data-title="Sign-in with a second factor" aria-label="Sign-in with a second factor">
+      <div class="slide-inner">
+
+        <div class="cols" data-lift>
+          <div>
+            <h1 style="font-size:clamp(1.9rem,3.6vw,3rem)">Access, and six layers underneath it</h1>
+            <p class="lede" style="margin-top:1rem">Hardware keeps the data unreadable. These are the controls that decide who gets in, what they may run, and what happens the moment something looks wrong.</p>
+          </div>
+          <div class="panel">
+            <h3 style="margin-bottom:.6rem">Sign-in with a second factor</h3>
+            <p class="prose" style="font-size:.98rem;margin-bottom:1rem">Every account signs in with a password and a time-based one-time code from an authenticator app. Administrators and users have separate consoles, separate privileges, separate lockout thresholds and no shared session state.</p>
+            <p class="prose" style="font-size:.98rem">Nobody is granted an application by default, including a brand new account.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="slide" data-title="The two consoles" aria-label="The two consoles">
+      <div class="slide-inner">
+
+        <div class="slide-head" data-lift>
+          <h2>The two consoles</h2>
+          <p class="lede">Two sets of rules, one shared audit trail.</p>
+        </div>
+        <div class="stack stack--3" data-lift="2">
+          <article class="console">
+            <div class="console-bar"><span class="console-dot"></span><span class="console-dot"></span><span class="console-dot"></span><strong>Admin console</strong></div>
+            <div class="console-body">
+              <h3>Who may exist, and what they may reach</h3>
+              <p>Held to a stricter standard than a user account, because it can hand out access.</p>
+              <ul class="ticks">
+                <li>Create and remove accounts</li>
+                <li>Grant or revoke an application per account</li>
+                <li>Enrol and reset a second factor</li>
+                <li>Review the tamper and alert log</li>
+                <li>Locks after four failed attempts, for thirty minutes</li>
+              </ul>
+            </div>
+          </article>
+          <article class="console">
+            <div class="console-bar"><span class="console-dot"></span><span class="console-dot"></span><span class="console-dot"></span><strong>User console</strong></div>
+            <div class="console-body">
+              <h3>Only what has been granted</h3>
+              <p>A user sees the applications an administrator has given them. Nothing else is listed or reachable.</p>
+              <ul class="ticks">
+                <li>Sign in with password and one-time code</li>
+                <li>Open Confidential Gemma if granted</li>
+                <li>Open the Trust Center and verify the enclave</li>
+                <li>Download the raw attestation report</li>
+                <li>Locks after nine failed attempts, for fifteen minutes</li>
+              </ul>
+            </div>
+          </article>
+          <article class="panel panel--blue">
+            <h3 style="margin-bottom:.6rem">Lockouts tell the truth</h3>
+            <p class="prose" style="font-size:.95rem">A wrong password says the password was wrong. Past the threshold, the screen says you are locked out and how many minutes remain, rather than repeating a generic failure. Every lockout is written to the same tamper log the protection layers feed.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section class="slide" data-title="Layers 0 to 2" aria-label="Layers 0 to 2">
+      <div class="slide-inner">
+
+        <div class="slide-head" data-lift>
+          <h2>Six layers of protection</h2>
+          <p class="lede">Numbered from the outside in. Each runs independently, and each reacts rather than only reporting.</p>
+        </div>
+        <div class="layers" data-lift="2">
+          <article class="layer">
+            <p class="layer-no">0<span>Session</span></p>
+            <div class="layer-body"><h3>VM session guard</h3><p>Checks the source address of every successful SSH login against an allowlist. An unrecognised address has its session killed immediately and its address blocked at the kernel firewall, permanently. The authorised-keys files are watched by the kernel too, so a backdoor key planted by anyone, including root, is reverted within seconds.</p></div>
+            <span class="chip chip--live">Live</span>
+          </article>
+          <article class="layer">
+            <p class="layer-no">1<span>Accounts</span></p>
+            <div class="layer-body"><h3>Credential lockout</h3><p>Counts failures inside a rolling ten-minute window. A user locks for fifteen minutes after nine failures; an administrator locks for thirty after four. The interface shows the time remaining, and every lockout is recorded alongside machine-level events.</p></div>
+            <span class="chip chip--live">Live</span>
+          </article>
+          <article class="layer">
+            <p class="layer-no">2<span>Files</span></p>
+            <div class="layer-body"><h3>Tamper detection</h3><p>Kernel audit rules watch the approved-applications policy, the onboarding scripts and the SSH key files. Because the watch sits in the kernel rather than the application, it still sees a change made by a process running as root, and records who made it, with which binary, and when.</p></div>
+            <span class="chip chip--live">Live</span>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section class="slide" data-title="Layers 3 to 5" aria-label="Layers 3 to 5">
+      <div class="slide-inner">
+
+        <div class="slide-head" data-lift>
+          <h2>Six layers of protection</h2>
+          <p class="lede">The second half: response, network and recovery.</p>
+        </div>
+        <div class="layers" data-lift="2">
+          <article class="layer">
+            <p class="layer-no">3<span>Response</span></p>
+            <div class="layer-body"><h3>Intruder response</h3><p>Acts on what layer 2 reports instead of only alerting. An unapproved container is stopped. An edit to the core security policy stops the application, restores the policy from a trusted copy and starts it again, so the window in which the machine runs under an attacker's configuration is measured in seconds.</p></div>
+            <span class="chip chip--live">Live</span>
+          </article>
+          <article class="layer">
+            <p class="layer-no">4<span>Network</span></p>
+            <div class="layer-body"><h3>Egress control</h3><p>Two independent walls. A cloud network rule outside the VM permits one destination address. A proxy inside permits one destination domain, with direct container traffic dropped at the kernel so the proxy cannot be stepped around. A bypass needs both to fail at once.</p></div>
+            <span class="chip chip--live">Live</span>
+          </article>
+          <article class="layer">
+            <p class="layer-no">5<span>Recovery</span></p>
+            <div class="layer-body"><h3>Self-healing</h3><p>A killed or crashed application comes back within seconds, but only after its fingerprint is checked against the approved list again. An application whose approval was revoked stays down permanently, so a restart can never quietly resurrect something removed on purpose.</p></div>
+            <span class="chip chip--live">Live</span>
+          </article>
+        </div>
+        <p class="micro" style="margin-top:1rem" data-lift="3">Every layer has been exercised against the running system in both directions: the trigger fires when it should, and does not fire when it should not.</p>
+      </div>
+    </section>
+    <section class="slide" data-title="What a reaction looks like" aria-label="What a reaction looks like">
+      <div class="slide-inner">
+
+        <div class="cols" data-lift>
+          <div>
+            <h2>What a reaction looks like</h2>
+            <p class="lede" style="margin-top:1rem">Alert log entries, in the format the machine writes them.</p>
+            <div class="stack stack--3" style="margin-top:1.4rem;gap:.9rem">
+              <div class="facet facet--risk"><h3>Detected</h3><p>The kernel reports the change, not the application. A process running as root is still visible.</p></div>
+              <div class="facet facet--ok"><h3>Reacted</h3><p>The session ends, the address is blocked, the policy is restored. No operator has to be awake.</p></div>
+              <div class="facet"><h3>Recorded</h3><p>Every step lands in one log, with the time, the actor and the path.</p></div>
+            </div>
+          </div>
+          <div class="terminal">
+            <div class="terminal-bar"><span class="mono">/var/log/cg-alerts.log</span><span class="chip chip--block">2 events blocked</span></div>
+<pre class="terminal-body"><span class="tok-dim">21:14:07Z</span> <span class="tok-ok">SSH_LOGIN_ALLOWED</span>
+          user=azureuser ip=<b>198.51.100.22</b>
+<span class="tok-dim">21:18:52Z</span> <span class="tok-no">UNAUTHORIZED_SSH_LOGIN</span>
+          user=azureuser ip=<b>203.0.113.44</b>
+          <span class="tok-dim">-- killing session, blocking source</span>
+<span class="tok-dim">21:18:52Z</span> <span class="tok-no">IP_BLOCKED</span> ip=<b>203.0.113.44</b>
+<span class="tok-dim">21:22:10Z</span> <span class="tok-no">CORE_CONFIG_TAMPERED</span>
+          path=<b>/etc/cg/approved-fingerprints.list</b>
+          <span class="tok-dim">-- stopping gemma, restoring config</span>
+<span class="tok-dim">21:22:11Z</span> <span class="tok-pad">CORE_CONFIG_RESTORED</span>
+<span class="tok-dim">21:22:13Z</span> <span class="tok-ok">APP_START_APPROVED</span>
+          app=cg-gemma fingerprint=<span class="tok-ok">matched</span>
+<span class="tok-dim">21:31:48Z</span> <span class="tok-no">EGRESS_DENIED</span>
+          dst=<b>api.example-exfil.net</b></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="slide" data-title="What these layers do not do" aria-label="What these layers do not do">
+      <div class="slide-inner">
+
+        <div class="panel panel--blue" data-lift>
+          <h2 style="font-size:clamp(1.4rem,2.4vw,2rem);margin-bottom:1rem">What these layers do not do</h2>
+          <div class="prose prose--wide">
+            <p>An attacker who already holds root inside the guest is a different problem from an attacker outside it. These layers detect that presence, revert what it changes and close the route it came in by, quickly and without a human. They do not claim to evict a determined attacker from a machine they already control.</p>
+            <p>What stops that attacker reading your data is not the layers. It is the memory encryption underneath them, which holds whether or not the guest has been compromised, because the key lives in the processor and not in the operating system.</p>
+          </div>
+          <div class="actions"><a class="btn btn--seal" href="product.html">See the product in use</a></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <button class="deck-arrow deck-arrow--prev" type="button" aria-label="Previous section">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
+  </button>
+  <button class="deck-arrow deck-arrow--next" type="button" aria-label="Next section">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+  </button>
+
+  <p class="more-hint" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+    more on this slide
+  </p>
+</main>
+
+<div class="lightbox" id="lightbox" data-open="false" role="dialog" aria-modal="true" aria-label="Screenshot, full size">
+  <button class="lightbox-close" type="button" aria-label="Close">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+  </button>
+  <figure><img alt=""><figcaption></figcaption></figure>
+</div>
+
+<div class="deck-rail">
+  <div class="rail-inner">
+    <ol class="pips" aria-label="Sections"></ol>
+    <p class="rail-now"></p>
+    <p class="rail-legal">&copy; <span data-year>2026</span> Acxelin Quantum</p>
+  </div>
+</div>
+
+<script src="assets/js/site.js"></script>
+</body>
+</html>
