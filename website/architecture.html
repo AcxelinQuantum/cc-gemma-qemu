@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Architecture — Acxelin Quantum</title>
+<meta name="description" content="SEV-SNP memory encryption, model key sealing to a vTPM, the AMD attestation chain, and two independent egress controls.">
+<meta name="theme-color" content="#0F1626">
+<meta property="og:title" content="Architecture — Acxelin Quantum">
+<meta property="og:description" content="SEV-SNP memory encryption, model key sealing to a vTPM, the AMD attestation chain, and two independent egress controls.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,200..700;1,6..72,200..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="apple-touch-icon" href="assets/img/favicon.png">
+</head>
+<body>
+<a class="skip-link" href="#deck">Skip to content</a>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <a class="brand" href="index.html">
+      <img class="brand-mark" src="assets/img/logo.png" alt="Acxelin Quantum" width="710" height="370">
+      <span class="brand-name">Acxelin Quantum<span>Confidential computing</span></span>
+    </a>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="primary-nav"><span data-label>Menu</span></button>
+    <nav class="nav" id="primary-nav" data-open="false" aria-label="Primary">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="architecture.html" aria-current="page">Architecture</a>
+      <a href="features.html">Features</a>
+      <a href="product.html">Product</a>
+      <a class="nav-cta" href="contact.html">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main class="deck" id="deck" data-deck>
+  <div class="deck-track">
+    <section class="slide" data-title="The system, end to end" aria-label="The system, end to end">
+      <div class="slide-inner">
+
+        <div class="slide-head slide-head--row" data-lift>
+          <h2>The system, end to end</h2>
+          <p class="lede">Everything inside the amber boundary runs in memory the host cannot decrypt. Everything below it is untrusted by design.</p>
+        </div>
+        <div data-lift="2">
+        <div class="diagram">
+          <svg viewBox="0 0 920 560" role="img" aria-label="Architecture diagram. A client browser connects over TLS into an AMD SEV-SNP confidential virtual machine holding the frontend, backend, Trust Center, Gemma inference, a virtual TPM, runtime integrity controls and egress controls. Below it sit an Azure network rule, then the hypervisor and host operating system which see only ciphertext, and beneath those the AMD EPYC processor whose Secure Processor holds the memory encryption key.">
+            <defs><marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#8C9BB8"/></marker></defs>
+            <g font-family="Archivo, Helvetica, Arial, sans-serif">
+              <rect x="250" y="6" width="420" height="40" rx="5" fill="#1B2750" stroke="#2F5BFF"/>
+              <text x="460" y="24" fill="#F4F7FC" font-size="13" font-weight="600" text-anchor="middle">Client browser</text>
+              <text x="460" y="39" fill="#8C9BB8" font-size="10" text-anchor="middle">Prompt in, response out, over TLS</text>
+              <line x1="460" y1="46" x2="460" y2="66" stroke="#8C9BB8" stroke-width="1.3" marker-end="url(#arw)"/>
+
+              <rect x="14" y="70" width="892" height="352" rx="8" fill="rgba(255,190,0,0.035)" stroke="#FFBE00" stroke-width="1.4"/>
+              <g stroke="#FFD34D" stroke-width="2.4" fill="none">
+                <path d="M14 90V70h20"/><path d="M886 70h20v20"/><path d="M906 402v20h-20"/><path d="M34 422H14v-20"/>
+              </g>
+              <text x="34" y="94" fill="#FFBE00" font-size="11" font-weight="700" letter-spacing=".05em">AMD SEV-SNP CONFIDENTIAL VM</text>
+              <text x="300" y="94" fill="#A87F14" font-size="10">memory encrypted by the processor, key never leaves the silicon</text>
+
+              <rect x="34" y="106" width="270" height="60" rx="6" fill="#212D49" stroke="#2E3B59"/>
+              <text x="50" y="128" fill="#F4F7FC" font-size="12" font-weight="600">Next.js frontend</text>
+              <text x="50" y="145" fill="#B3C0D8" font-size="10">Consoles and Trust Center UI</text>
+              <text x="50" y="159" fill="#8C9BB8" font-size="10">served from inside the enclave</text>
+
+              <rect x="320" y="106" width="270" height="60" rx="6" fill="#212D49" stroke="#2E3B59"/>
+              <text x="336" y="128" fill="#F4F7FC" font-size="12" font-weight="600">Go backend</text>
+              <text x="336" y="145" fill="#B3C0D8" font-size="10">Auth, MFA, access grants</text>
+              <text x="336" y="159" fill="#8C9BB8" font-size="10">lockout and tamper logging</text>
+
+              <rect x="606" y="106" width="280" height="60" rx="6" fill="#262414" stroke="#A87F14"/>
+              <text x="622" y="128" fill="#FFBE00" font-size="12" font-weight="600">Trust Center</text>
+              <text x="622" y="145" fill="#B3C0D8" font-size="10">Certifier Framework verifies the proof</text>
+              <text x="622" y="159" fill="#8C9BB8" font-size="10">raw report downloadable</text>
+
+              <rect x="34" y="176" width="556" height="68" rx="6" fill="#212D49" stroke="#2E3B59"/>
+              <text x="50" y="198" fill="#F4F7FC" font-size="12" font-weight="600">Gemma inference</text>
+              <text x="50" y="215" fill="#B3C0D8" font-size="10">gemma.gguf encrypted at rest, decrypted into /dev/shm inside encrypted memory</text>
+              <text x="50" y="232" fill="#8C9BB8" font-size="10">llama-server holds the model in memory, fingerprint re-validated on every start</text>
+
+              <rect x="606" y="176" width="280" height="68" rx="6" fill="#262414" stroke="#A87F14"/>
+              <text x="622" y="198" fill="#FFBE00" font-size="12" font-weight="600">Virtual TPM</text>
+              <text x="622" y="215" fill="#B3C0D8" font-size="10">Model key sealed to PCR 23</text>
+              <text x="622" y="232" fill="#8C9BB8" font-size="10">released only on a matching measurement</text>
+
+              <rect x="34" y="254" width="852" height="54" rx="6" fill="#18223A" stroke="#2E3B59"/>
+              <text x="50" y="276" fill="#F4F7FC" font-size="12" font-weight="600">Runtime integrity</text>
+              <text x="50" y="294" fill="#B3C0D8" font-size="10">Kernel audit watches on policy files and SSH keys</text>
+              <text x="400" y="294" fill="#B3C0D8" font-size="10">systemd supervision with approval re-check</text>
+              <text x="700" y="294" fill="#8C9BB8" font-size="10">Layers 0, 1, 2, 3 and 5</text>
+
+              <rect x="34" y="318" width="852" height="54" rx="6" fill="#18223A" stroke="#2E3B59"/>
+              <text x="50" y="340" fill="#F4F7FC" font-size="12" font-weight="600">Egress control, second wall</text>
+              <text x="50" y="358" fill="#B3C0D8" font-size="10">Squid proxy with a single allowed domain</text>
+              <text x="360" y="358" fill="#B3C0D8" font-size="10">container bridge blocked from direct internet access</text>
+              <text x="700" y="358" fill="#8C9BB8" font-size="10">Layer 4, inside the VM</text>
+
+              <text x="34" y="394" fill="#8C9BB8" font-size="10">Nothing above this line is readable by the host, including prompts, responses and decrypted weights.</text>
+              <text x="34" y="410" fill="#8C9BB8" font-size="10">Six protection layers run in this boundary. Each is independent, so one failing does not open the others.</text>
+
+              <rect x="14" y="438" width="892" height="36" rx="6" fill="#18223A" stroke="#44567E" stroke-dasharray="5 4"/>
+              <text x="32" y="461" fill="#B3C0D8" font-size="11.5" font-weight="600">Egress control, first wall</text>
+              <text x="210" y="461" fill="#8C9BB8" font-size="10">Azure network security group, one permitted destination address, enforced outside the VM</text>
+
+              <rect x="14" y="482" width="892" height="36" rx="6" fill="#2A1A20" stroke="#FF6B6B" stroke-dasharray="5 4"/>
+              <text x="32" y="505" fill="#FF6B6B" font-size="11.5" font-weight="600">Hypervisor and host operating system</text>
+              <text x="320" y="505" fill="#B3C0D8" font-size="10">Untrusted. Sees ciphertext only, and cannot request the memory key.</text>
+
+              <rect x="14" y="526" width="892" height="28" rx="6" fill="rgba(255,190,0,0.08)" stroke="#A87F14"/>
+              <text x="32" y="545" fill="#FFBE00" font-size="11" font-weight="700">AMD EPYC</text>
+              <text x="108" y="545" fill="#B3C0D8" font-size="10">Secure Processor generates and holds the memory encryption key, and signs the attestation report</text>
+            </g>
+          </svg>
+          <div class="legend">
+            <span class="legend-item"><span class="legend-swatch" style="border-color:#FFBE00;background:rgba(255,190,0,.16)"></span>Hardware root of trust and sealed region</span>
+            <span class="legend-item"><span class="legend-swatch" style="border-color:#2E3B59;background:#212D49"></span>Software inside the enclave</span>
+            <span class="legend-item"><span class="legend-swatch" style="border-color:#FF6B6B;background:rgba(255,107,107,.12)"></span>Untrusted</span>
+          </div>
+        </div></div>
+      </div>
+    </section>
+    <section class="slide" data-title="Memory encrypted by the processor" aria-label="Memory encrypted by the processor">
+      <div class="slide-inner">
+
+        <div class="cols" data-lift>
+          <div>
+            <h2>Memory encrypted by the processor</h2>
+            <p class="lede" style="margin-top:1rem">The guarantee that makes everything else worth building.</p>
+          </div>
+          <div class="prose">
+            <p>AMD SEV-SNP gives each confidential VM its own memory encryption key, generated inside the processor's Secure Processor. The key is never exposed to software, including the hypervisor that launched the VM, and there is no interface to ask for it.</p>
+            <p>Every read and write to guest memory passes through the memory controller, which encrypts and decrypts transparently. A host administrator who dumps physical memory gets ciphertext. So does anyone attaching a debugger to the hypervisor, and so does a co-tenant reading across the boundary.</p>
+            <p>SNP adds integrity on top. The processor tracks ownership of every memory page, so a malicious hypervisor cannot remap, replay or swap pages underneath the guest without detection. <strong>Encryption stops reading. Integrity stops tampering.</strong></p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="slide" data-title="The model unlocks only in a state you approved" aria-label="The model unlocks only in a state you approved">
+      <div class="slide-inner">
+
+        <div class="cols" data-lift>
+          <div>
+            <h2>The model unlocks only in a state you approved</h2>
+            <div class="prose" style="margin-top:1rem">
+              <p>The weights sit on disk encrypted. Their decryption key is sealed to a virtual TPM, bound to platform configuration register 23, which holds a measurement of the software stack as it booted.</p>
+              <p>Sealing is not a password check. The TPM releases the key only when the register holds the exact value it held at sealing time. Patch a binary, swap a config file, change the boot path, and the measurement differs. The TPM then does nothing at all.</p>
+              <p>The result is a system that <em>fails closed</em>. An attacker who modifies the stack does not get a compromised model running on real data. They get a model that will not start.</p>
+            </div>
+          </div>
+          <div class="panel panel--sealed">
+            <h3 style="margin-bottom:.8rem">What this covers, and what it does not</h3>
+            <ul class="ticks">
+              <li>Covers tampering with the boot chain, the inference binary and the approved-apps policy</li>
+              <li>Covers an attacker swapping the model file for one of their own</li>
+              <li>Does not cover an operator who seals a key to software that is already malicious, which is why the measurement is published for review</li>
+              <li>Does not stop a user with valid credentials from using the model as intended, which is the job of the access layers</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="slide" data-title="The attestation chain" aria-label="The attestation chain">
+      <div class="slide-inner">
+
+        <div class="slide-head" data-lift>
+          <h2>The attestation chain</h2>
+          <p class="lede">Four links between AMD's offline root key and a report proving what this machine is running right now.</p>
+        </div>
+        <div class="chain" data-lift="2">
+          <div class="chain-link"><span class="chain-node">ARK</span><div class="chain-body"><h3>AMD Root Key</h3><p>AMD's offline root signing key for this processor generation. Its public half is published by AMD and is the anchor everything hangs from. It signs nothing but the intermediate below it, which is what keeps it safe to leave offline.</p></div></div>
+          <div class="chain-link"><span class="chain-node">ASK</span><div class="chain-body"><h3>AMD Signing Key</h3><p>An intermediate, signed by the root. It signs the per-chip endorsement keys so the root never has to come online to endorse an individual processor.</p></div></div>
+          <div class="chain-link"><span class="chain-node">VCEK</span><div class="chain-body"><h3>Versioned Chip Endorsement Key</h3><p>Unique to this processor at its current firmware level. Derived inside the chip from a secret fused at manufacture plus the running firmware versions, and certified by AMD's Key Distribution Service. Patch the firmware and the key changes, which is how downgrade attacks are caught.</p></div></div>
+          <div class="chain-link"><span class="chain-node">RPT</span><div class="chain-body"><h3>SNP attestation report</h3><p>Signed by the VCEK inside the Secure Processor, generated on demand. Carries the launch measurement, the firmware versions in the trusted computing base, the chip identifier, and flags showing whether debugging was ever permitted. A nonce from the requester proves it is fresh rather than replayed.</p></div></div>
+        </div>
+      </div>
+    </section>
+    <section class="slide" data-title="What the Trust Center serves" aria-label="What the Trust Center serves">
+      <div class="slide-inner">
+
+        <div class="slide-head slide-head--row" data-lift>
+          <h2>What the Trust Center serves</h2>
+          <p class="lede">Not a status page we write. A hardware report the chip signs, re-read from the vTPM on every refresh.</p>
+        </div>
+        <div class="cols cols--wide" data-lift="2">
+          <figure class="shot" style="margin:0">
+            <button type="button" class="shot-frame"><span class="shot-zoom">View full size</span><img src="assets/img/trust-center.png" alt="The Trust Center showing verified genuine AMD SEV-SNP hardware, with PCR 23, the VCEK certificate, the VCEK chain validated against AMD KDS, the launch measurement, TCB versions, chip ID and a freshness nonce."></button>
+          </figure>
+          <div>
+            <ul class="ticks">
+              <li><b>SEV-SNP.</b> Real hardware, confirmed through the Azure vTPM rather than asserted in software.</li>
+              <li><b>VCEK chain.</b> Validated against AMD's Key Distribution Service, not against anything we host.</li>
+              <li><b>Launch measurement.</b> The exact image this machine booted, which cannot be forged from inside it.</li>
+              <li><b>TCB versions.</b> Bootloader, TEE, SNP firmware and microcode, so a downgrade is visible.</li>
+              <li><b>Freshness.</b> A nonce read at a stated time, so the report cannot be a replay of an older one.</li>
+              <li><b>The raw report.</b> Downloadable, with the command to verify the signature against AMD yourself.</li>
+            </ul>
+            <p class="micro" style="margin-top:.9rem">Re-read live on every refresh and automatically every thirty seconds. An auditor repeats the check with AMD's published keys and never has to trust our rendering of it.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="slide" data-title="Two walls on the way out" aria-label="Two walls on the way out">
+      <div class="slide-inner">
+
+        <div class="slide-head" data-lift>
+          <h2>Two walls on the way out</h2>
+          <p class="lede">A model that cannot be read is worth little if it can post your data somewhere. Outbound traffic is restricted twice, by different mechanisms, in different places.</p>
+        </div>
+        <div class="stack stack--3" data-lift="2">
+          <article class="panel">
+            <div class="panel-head"><h3>First wall, outside the VM</h3><span class="chip chip--live">Enforced</span></div>
+            <p class="prose" style="font-size:.95rem;margin-bottom:.8rem">An Azure network security group permits exactly one outbound destination address and denies everything else. It runs in the platform's own network fabric, so nothing inside the VM, including a process running as root, can switch it off.</p>
+            <p class="micro">Filters by IP address. Survives a full compromise of the guest.</p>
+          </article>
+          <article class="panel">
+            <div class="panel-head"><h3>Second wall, inside the VM</h3><span class="chip chip--live">Enforced</span></div>
+            <p class="prose" style="font-size:.95rem;margin-bottom:.8rem">A Squid proxy permits a single destination domain. A kernel firewall rule drops direct traffic from the container bridge to the internet, so the proxy cannot be stepped around by connecting out another way.</p>
+            <p class="micro">Filters by domain name. Catches what an address rule cannot express.</p>
+          </article>
+          <article class="panel panel--blue">
+            <div class="panel-head"><h3>Why two, not one good one</h3></div>
+            <p class="prose" style="font-size:.95rem">The walls fail differently. An address allowlist cannot express "this hostname only" behind rotating addresses. A domain allowlist is enforced by software in the machine an attacker may already hold. Running both means a bypass needs two unrelated failures at once.</p>
+          </article>
+        </div>
+        <div class="actions" data-lift="3"><a class="btn btn--seal" href="features.html">See the protection layers</a></div>
+      </div>
+    </section>
+
+  </div>
+
+  <button class="deck-arrow deck-arrow--prev" type="button" aria-label="Previous section">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
+  </button>
+  <button class="deck-arrow deck-arrow--next" type="button" aria-label="Next section">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+  </button>
+
+  <p class="more-hint" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+    more on this slide
+  </p>
+</main>
+
+<div class="lightbox" id="lightbox" data-open="false" role="dialog" aria-modal="true" aria-label="Screenshot, full size">
+  <button class="lightbox-close" type="button" aria-label="Close">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+  </button>
+  <figure><img alt=""><figcaption></figcaption></figure>
+</div>
+
+<div class="deck-rail">
+  <div class="rail-inner">
+    <ol class="pips" aria-label="Sections"></ol>
+    <p class="rail-now"></p>
+    <p class="rail-legal">&copy; <span data-year>2026</span> Acxelin Quantum</p>
+  </div>
+</div>
+
+<script src="assets/js/site.js"></script>
+</body>
+</html>

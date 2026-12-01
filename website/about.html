@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>About — Acxelin Quantum</title>
+<meta name="description" content="Why Confidential Gemma exists: the trust problem in cloud AI, why on-premise and contractual answers fall short, and the solution we built.">
+<meta name="theme-color" content="#0F1626">
+<meta property="og:title" content="About — Acxelin Quantum">
+<meta property="og:description" content="Why Confidential Gemma exists: the trust problem in cloud AI, why on-premise and contractual answers fall short, and the solution we built.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,200..700;1,6..72,200..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="apple-touch-icon" href="assets/img/favicon.png">
+</head>
+<body>
+<a class="skip-link" href="#deck">Skip to content</a>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <a class="brand" href="index.html">
+      <img class="brand-mark" src="assets/img/logo.png" alt="Acxelin Quantum" width="710" height="370">
+      <span class="brand-name">Acxelin Quantum<span>Confidential computing</span></span>
+    </a>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="primary-nav"><span data-label>Menu</span></button>
+    <nav class="nav" id="primary-nav" data-open="false" aria-label="Primary">
+      <a href="index.html">Home</a>
+      <a href="about.html" aria-current="page">About</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="features.html">Features</a>
+      <a href="product.html">Product</a>
+      <a class="nav-cta" href="contact.html">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main class="deck" id="deck" data-deck>
+  <div class="deck-track">
+    <section class="slide" data-title="Why we started" aria-label="Why we started">
+      <div class="slide-inner">
+
+        <div class="cols cols--wide">
+          <div data-lift>
+            <h1 class="h1--seal">The cloud asks for trust. We wanted proof.</h1>
+            <p class="lede" style="margin-top:1rem">Confidential Gemma exists because the most valuable data in most organisations is precisely the data they are not allowed to send anywhere.</p>
+          </div>
+          <div class="panel" data-lift="2">
+            <div class="prose">
+              <p>Every time an organisation sends data to a cloud AI service it makes a trust assumption it cannot verify: that the provider's staff will not look, that the hypervisor is honest, that nobody holding root on the host is curious.</p>
+              <p>For a patient record, a privileged legal document or an unannounced trading position, <strong>that assumption is not tolerable</strong>. And those organisations are usually the ones with the most to gain from a capable model.</p>
+              <p>We did not set out to build another model. We set out to remove the assumption.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="slide" data-title="The gap is data in use" aria-label="The gap is data in use">
+      <div class="slide-inner">
+
+        <div class="slide-head slide-head--row" data-lift>
+          <h2>Two of the three are already solved</h2>
+          <p class="lede">Data exists in three states. The industry fixed two of them long ago and left the third wide open.</p>
+        </div>
+        <div class="stack stack--3" data-lift="2">
+          <article class="state state--ok">
+            <p class="state-tag">At rest</p>
+            <h3>Encrypted</h3>
+            <p>On disk, in a database, in a backup. Encrypted volumes and encrypted storage are standard, and have been for years.</p>
+            <span class="chip chip--live">Solved</span>
+          </article>
+          <article class="state state--ok">
+            <p class="state-tag">In transit</p>
+            <h3>Encrypted</h3>
+            <p>Moving across a network. TLS is everywhere and nobody ships a product without it. Also solved, also for years.</p>
+            <span class="chip chip--live">Solved</span>
+          </article>
+          <article class="state state--bad">
+            <p class="state-tag">In use</p>
+            <h3>Exposed</h3>
+            <p>To compute on data, the processor must decrypt it into memory. In an ordinary VM that memory is plaintext, and whoever controls the machine can read it.</p>
+            <span class="chip chip--block">The gap</span>
+          </article>
+        </div>
+        <div class="panel panel--blue" style="margin-top:1.1rem" data-lift="3">
+          <h3 style="margin-bottom:.6rem">Who can read it while it is in use</h3>
+          <div class="stack stack--4" style="gap:.7rem">
+            <p class="micro" style="color:var(--ink-2)"><b style="color:var(--ink)">The hypervisor.</b> It owns the memory map and can read any guest page.</p>
+            <p class="micro" style="color:var(--ink-2)"><b style="color:var(--ink)">The cloud operator.</b> Staff with host access, and anyone who compels them.</p>
+            <p class="micro" style="color:var(--ink-2)"><b style="color:var(--ink)">Anyone with root on the host.</b> An insider, or an attacker who got there.</p>
+            <p class="micro" style="color:var(--ink-2)"><b style="color:var(--ink)">A hostile co-tenant.</b> Another workload on the same physical machine.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="slide" data-title="How a TEE closes it" aria-label="How a TEE closes it">
+      <div class="slide-inner">
+
+        <div class="slide-head slide-head--row" data-lift>
+          <h2>How a trusted execution environment closes it</h2>
+          <p class="lede">Encrypt the third state too, in hardware, with the key somewhere none of those four can reach.</p>
+        </div>
+        <div class="stack stack--3" data-lift="2">
+          <article class="card">
+            <svg class="card-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>
+            <h3>Hardware encrypts the memory</h3>
+            <p>The processor's Secure Processor generates an encryption key for this VM alone and encrypts every page of its memory. The key never leaves the silicon, and the hypervisor has no interface to ask for it. A memory dump returns ciphertext.</p>
+          </article>
+          <article class="card">
+            <svg class="card-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 2.5 20 6v6c0 5-3.4 8.4-8 9.5C7.4 20.4 4 17 4 12V6z"/><path d="m8.8 12 2.2 2.2 4.2-4.4" stroke-width="1.8"/></svg>
+            <h3>The enclave is sealed and measured</h3>
+            <p>The hardware measures the VM's exact starting state at launch. That measurement is carried inside every attestation report the chip signs, and it cannot be forged from software running inside or outside the machine.</p>
+          </article>
+          <article class="card">
+            <svg class="card-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="12" r="3.2"/><path d="M11.2 12H21l-1.8 2.4M16.5 12v2.6"/></svg>
+            <h3>The key is released only on a match</h3>
+            <p>The model's decryption key is sealed to the vTPM and released only when the measurement matches what it was sealed against. It is held in memory to decrypt the model and never written to disk. Change the software and the key is never produced at all.</p>
+          </article>
+        </div>
+        <div class="panel panel--sealed" style="margin-top:1.1rem" data-lift="3">
+          <p class="prose" style="margin:0;font-size:1rem">The result: <strong>data in use is encrypted too</strong>, by the processor rather than by software, with the key held somewhere the hypervisor, the operator, a root user and a co-tenant all cannot reach. The third state is finally closed.</p>
+        </div>
+      </div>
+    </section>
+    <section class="slide" data-title="Who can read your data" aria-label="Who can read your data">
+      <div class="slide-inner">
+
+        <div class="slide-head slide-head--row" data-lift>
+          <h2>Who can read your data</h2>
+          <p class="lede">We wrapped Gemma in a confidential VM. Same list of people, before and after.</p>
+        </div>
+
+        <div class="compare" data-lift="2">
+          <div class="compare-head">
+            <span></span>
+            <span class="compare-col compare-col--before">Ordinary cloud VM</span>
+            <span class="compare-col compare-col--after">Confidential Gemma</span>
+          </div>
+          <div class="compare-row">
+            <span class="compare-who">The hypervisor<small>the software running the VM</small></span>
+            <span class="compare-cell compare-cell--exposed" data-label="Ordinary cloud VM"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Reads everything</span>
+            <span class="compare-cell compare-cell--sealed" data-label="Confidential Gemma"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4.5 4.5L19 7"/></svg>Sees ciphertext</span>
+          </div>
+          <div class="compare-row">
+            <span class="compare-who">The cloud provider<small>their staff, and anyone who compels them</small></span>
+            <span class="compare-cell compare-cell--exposed" data-label="Ordinary cloud VM"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Reads everything</span>
+            <span class="compare-cell compare-cell--sealed" data-label="Confidential Gemma"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4.5 4.5L19 7"/></svg>Sees ciphertext</span>
+          </div>
+          <div class="compare-row">
+            <span class="compare-who">Anyone with root on the host<small>an insider, or an attacker who got in</small></span>
+            <span class="compare-cell compare-cell--exposed" data-label="Ordinary cloud VM"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Reads everything</span>
+            <span class="compare-cell compare-cell--sealed" data-label="Confidential Gemma"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4.5 4.5L19 7"/></svg>Sees ciphertext</span>
+          </div>
+          <div class="compare-row">
+            <span class="compare-who">Another tenant on the machine<small>a workload sharing the hardware</small></span>
+            <span class="compare-cell compare-cell--exposed" data-label="Ordinary cloud VM"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Reads everything</span>
+            <span class="compare-cell compare-cell--sealed" data-label="Confidential Gemma"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4.5 4.5L19 7"/></svg>Sees ciphertext</span>
+          </div>
+          <div class="compare-row">
+            <span class="compare-who">Acxelin Quantum<small>us, the people who built it</small></span>
+            <span class="compare-cell compare-cell--exposed" data-label="Ordinary cloud VM"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Reads everything</span>
+            <span class="compare-cell compare-cell--sealed" data-label="Confidential Gemma"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4.5 4.5L19 7"/></svg>Sees ciphertext</span>
+          </div>
+          <div class="compare-row compare-row--you">
+            <span class="compare-who">You<small>the person who sent the prompt</small></span>
+            <span class="compare-cell compare-cell--you" data-label="Ordinary cloud VM"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4.5 4.5L19 7"/></svg>Reads everything</span>
+            <span class="compare-cell compare-cell--you" data-label="Confidential Gemma"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 13 4.5 4.5L19 7"/></svg>Reads everything</span>
+          </div>
+        </div>
+
+        <div class="stack stack--2" style="margin-top:1.1rem" data-lift="3">
+          <p class="micro" style="color:var(--ink-2);line-height:1.6">
+            <b style="color:var(--pad)">Including us.</b> We hold no key that can decrypt your session. The memory key lives in the processor and the model key is sealed to the machine, so there is nothing for us to hand over.
+          </p>
+          <p class="micro" style="color:var(--ink-2);line-height:1.6">
+            <b style="color:var(--ink)">What you do still trust:</b> AMD's silicon, and the measured software inside the enclave. That is the whole list, and the attestation report lets you check both.
+          </p>
+        </div>
+        <div class="actions" data-lift="3"><a class="btn btn--seal" href="architecture.html">See how it is built</a></div>
+      </div>
+    </section>
+
+  </div>
+
+  <button class="deck-arrow deck-arrow--prev" type="button" aria-label="Previous section">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
+  </button>
+  <button class="deck-arrow deck-arrow--next" type="button" aria-label="Next section">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+  </button>
+
+  <p class="more-hint" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+    more on this slide
+  </p>
+</main>
+
+<div class="lightbox" id="lightbox" data-open="false" role="dialog" aria-modal="true" aria-label="Screenshot, full size">
+  <button class="lightbox-close" type="button" aria-label="Close">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+  </button>
+  <figure><img alt=""><figcaption></figcaption></figure>
+</div>
+
+<div class="deck-rail">
+  <div class="rail-inner">
+    <ol class="pips" aria-label="Sections"></ol>
+    <p class="rail-now"></p>
+    <p class="rail-legal">&copy; <span data-year>2026</span> Acxelin Quantum</p>
+  </div>
+</div>
+
+<script src="assets/js/site.js"></script>
+</body>
+</html>
