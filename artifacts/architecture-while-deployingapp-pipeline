@@ -1,0 +1,55 @@
+ADMIN CLICKS "DEPLOY"
+        │
+        ▼
+STEP 1 — Upload & Seal (cg-app-onboard)
+        │
+        ├── Docker image uploaded
+        ├── Admin selects secrets (API keys, database, model weights)
+        ├── tpm2_createprimary → tpm2_createpolicy (PCR23)
+        │   → tpm2_create → tpm2_load
+        ├── Secrets + model weights sealed to TPM
+        ├── Sealed blob written to disk (useless without this chip)
+        └── Fingerprint added to approved-fingerprints.list
+        │
+        ▼
+STEP 2 — Unseal Service Starts (cg-app-unseal-all.service)
+        │
+        ├── run_attestation.sh (Certifier Framework)     ← THE FIX
+        │   cold-init → simpleserver → get-certified
+        │   checks vTPM measurements are genuine
+        │       │
+        │       ├── FAIL → service fails, nothing below
+        │       │          runs, app never starts
+        │       ▼
+        ├── tpm2_unseal -p pcr:sha256:23
+        │   → secrets + model weights decrypted into /run (RAM)
+        │   → never on disk, inside SEV-SNP encrypted memory
+        └── service reports success to systemd
+        │
+        ▼
+STEP 3 — Container Starts (cg-app@<name>.service)
+        │  (systemd only runs this AFTER step 2 succeeds)
+        │
+        ├── cg-app-run-foreground.sh reads app settings
+        ├── cg-app-start-hardened.sh:
+        │   ├── Fingerprint checked against approved list
+        │   │   → REFUSED if not on the list
+        │   ├── docker run with:
+        │   │   --read-only (Layer 4: locked model)
+        │   │   --no-new-privileges
+        │   │   --cap-drop=ALL
+        │   │   --network cg-apps-net (no internet)
+        │   │   -v /run/cg-apps/<name>:/secrets:ro (RAM secrets)
+        │   └── Container is running
+        └── docker logs -f keeps systemd watching it
+        │
+        ▼
+APP IS LIVE — ready to serve
+        │
+        ▼
+USER LOGS IN (whenever — could be minutes or hours later)
+        │
+        ├── MFA verification
+        ├── App already in RAM, model loaded
+        ├── No delay, no trigger
+        └── Start using immediately
